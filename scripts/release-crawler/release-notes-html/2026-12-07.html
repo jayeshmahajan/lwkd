@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Whats new in the last week</title>
+</head>
+
+<body>
+<h1>Latest Releases for the week 2026-11-30 - 2026-12-07</h1><h2>kubernetes/autoscaler</h2> <h3>Release notes for vertical-pod-autoscaler-chart-0.18.0</h3><h4>2026-12-06</h4><p>Automatically adjust resources for your workloads</p>
+<br><h3>Release notes for cluster-autoscaler-chart-9.61.0</h3><h4>2026-11-30</h4><p>Scales Kubernetes worker nodes within autoscaling groups.</p>
+<br><h3>Release notes for addon-resizer-1.9.0</h3><h4>2026-12-04</h4><h2 id="what-s-changed">What&rsquo;s Changed</h2>
+
+<ul>
+<li>Upgraded third-party libraries to address known security vulnerabilities</li>
+</ul>
+<br><h2>kubernetes-sigs/cluster-api</h2> <h3>Release notes for v1.15.0-rc.1</h3><h4>2026-12-01</h4><p>🚨 This is a RELEASE CANDIDATE. Use it only for testing purposes. If you find any bugs, file an <a href="https://github.com/kubernetes-sigs/cluster-api/issues/new" target="_blank">issue</a>.</p>
+
+<dl>
+<dt><summary>More details about the release</summary></dt>
+</dl>
+
+<p>:warning: <strong>RELEASE CANDIDATE NOTES</strong> :warning:</p>
+
+<h2 id="kubernetes-version-support">👌 Kubernetes version support</h2>
+
+<ul>
+<li>Management Cluster: v1.34.x -&gt; v1.37.x</li>
+<li>Workload Cluster: v1.32.x -&gt; v1.37.x</li>
+</ul>
+
+<p><a href="https://cluster-api.sigs.k8s.io/reference/versions.html" target="_blank">More information about version support can be found here</a></p>
+
+<h2 id="highlights">Highlights</h2>
+
+<ul>
+<li><p>Cluster API is now using Golang 1.26, CR v0.25, CT v0.23</p></li>
+
+<li><p>Graduations:</p>
+
+<ul>
+<li>PriorityQueue and ReconcilerRateLimiting feature gates to GA (#14079)</li>
+<li>ClusterTopology to beta and enabled per default (#14398)</li>
+<li>MachineTaintPropagation feature gate to beta and enabled per default (#14395)</li>
+</ul></li>
+
+<li><p>Improvements to in-place updates</p>
+
+<ul>
+<li>CanUpdateMachine and CanUpdateMachineSet extension can set a new field in the response to inform CAPI when an update affects availability,
+thus allowing extension authors to avoid creating a spare VM when it is considered safe (#14200, #14195)</li>
+<li>CanUpdateMachine and CanUpdateMachineSet extension can return allowedOperations, allowing extension authors to define constraints for how the rollout can be performed by CAPI (#14367, #14378)</li>
+<li>CanUpdateMachine and CanUpdateMachineSet extension can return RetryAfterSeconds, thus supporting decisions taking a long time (#14350, #14378)</li>
+<li>UpdateMachine extension can now return a detailed updateStatus, thus surfacing in CAPI more details about the update progress (#14385)</li>
+</ul></li>
+
+<li><p>Support for in-place updates for clusters with a single control plane machine (by combining the features above)</p></li>
+
+<li><p>MachineHealthCheck improvements</p>
+
+<ul>
+<li>MHC now supports CEL-based health check rules, thus allowing CAPI users to express more sophisticated health checking rules (#14297)</li>
+</ul></li>
+
+<li><p>ClusterClass improvements</p>
+
+<ul>
+<li>Support for ClusterClass without template objects (#14092)</li>
+</ul></li>
+
+<li><p>KCP remediation improvements</p>
+
+<ul>
+<li>Improved matching between etcd member to machine being deleted by KCP and avoid deleting learners after Node registration
+both extending the number of race conditions that can be automatically detected and managed by CAPI (#14258, #14199)</li>
+<li>Improved management of remediation retries, providing a stronger foundation for dealing with Machine issues.
+
+<ul>
+<li>KCP should not remediate machines unhealthy since before MinHealthyPeriod expires (#14331)</li>
+<li>Reset MaxRetry and the remediation sequence when the KCP spec changes (#14369)</li>
+<li>Reset MaxRetry and the remediation sequence when starting in-place update (#14458)</li>
+</ul></li>
+</ul></li>
+
+<li><p>MachineDeployment improvements</p>
+
+<ul>
+<li>Fix max-surge check-in rollout-planner (#13983)</li>
+<li>Handle rollout edge cases (#14312)</li>
+<li>Improve rollout planner code &amp; test (#14201, #14226, #14260)</li>
+</ul></li>
+
+<li><p>Performance at scale and reduce memory footprint</p>
+
+<ul>
+<li>Introduce DynamicCache to reduce static memory allocation for unstructured objects (#13803)
+
+<ul>
+<li>CAPI -50%, KCP -37% for 1K clusters, 27K machines</li>
+</ul></li>
+<li>Optimize memory usage for conversion and ssa.Patch (#14075, #14085)</li>
+</ul></li>
+
+<li><p>Logging improvements</p>
+
+<ul>
+<li>Add Log rate limiting to reduce log noise (#14422)</li>
+<li>Also #14413, #14445, #14420, #14425, #14438, #14257</li>
+</ul></li>
+
+<li><p>Book improvements</p>
+
+<ul>
+<li>A long due reshuffle/refresh of the Cluster API documentation, with a cleaner a simpler split between user guide (the documentation
+for CAPI users), and the developer guide (the documentation for contributors/providers/extension authors).</li>
+</ul></li>
+
+<li><p>New providers</p>
+
+<ul>
+<li>cluster-api-provider-exoscale (#14306)</li>
+<li>cluster-api-provider-kairos (#14045)</li>
+<li>cluster-api-provider-kairos-fleet (#14046)</li>
+</ul></li>
+</ul>
+
+<h2 id="deprecation-warning">Deprecation Warning</h2>
+
+<p>Important:</p>
+
+<ul>
+<li>The v1beta1 API version in core Cluster API, CABPK and KCP is on track to be unserved in CAPI v1.16. All the consumers of this API version should migrate to v1beta2 ASAP.
+
+<ul>
+<li>Utils for the Cluster API v1beta1 condition types (condition helpers, patch helper etc.) will be removed as a next step.</li>
+<li>All the status.deprecated fields existing in v1beta2 types (used for v1beta1 down conversions) types will be removed as a next step.</li>
+</ul></li>
+<li>Support for the Cluster API v1beta1 contract versions is on track to be dropped in CAPI v1.16. Provider should start implementing the v1beta2 contract ASAP.</li>
+</ul>
+
+<p>For additional details for providers, please take a look at <a href="https://main.cluster-api.sigs.k8s.io/developer/providers/migrations/v1.14-to-v1.15.html" target="_blank">Cluster API v1.15 compared to v1.14</a>.</p>
+
+<h2 id="changes-since-v1-15-0-rc-0">Changes since v1.15.0-rc.0</h2>
+
+<h2 id="chart-with-upwards-trend-overview">:chart_with_upwards_trend: Overview</h2>
+
+<ul>
+<li>1 new commit merged</li>
+</ul>
+
+<h2 id="seedling-others">:seedling: Others</h2>
+
+<ul>
+<li>Dependency: Bump k8s to v0.37.3 (#14588)</li>
+</ul>
+
+<h2 id="dependencies">Dependencies</h2>
+
+<h3 id="added">Added</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="changed">Changed</h3>
+
+<ul>
+<li>k8s.io/api: v0.37.2 → v0.37.3</li>
+<li>k8s.io/apiextensions-apiserver: v0.37.2 → v0.37.3</li>
+<li>k8s.io/apimachinery: v0.37.2 → v0.37.3</li>
+<li>k8s.io/apiserver: v0.37.2 → v0.37.3</li>
+<li>k8s.io/client-go: v0.37.2 → v0.37.3</li>
+<li>k8s.io/cluster-bootstrap: v0.37.2 → v0.37.3</li>
+<li>k8s.io/code-generator: v0.37.2 → v0.37.3</li>
+<li>k8s.io/component-base: v0.37.2 → v0.37.3</li>
+<li>k8s.io/kms: v0.37.2 → v0.37.3</li>
+<li>k8s.io/streaming: v0.37.2 → v0.37.3</li>
+</ul>
+
+<h3 id="removed">Removed</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h2 id="changes-since-v1-14-0">Changes since v1.14.0</h2>
+
+<h2 id="chart-with-upwards-trend-overview-1">:chart_with_upwards_trend: Overview</h2>
+
+<ul>
+<li>321 new commits merged</li>
+<li>2 breaking changes :warning:</li>
+<li>27 feature additions ✨</li>
+<li>50 bugs fixed 🐛</li>
+</ul>
+
+<h2 id="memo-proposals">:memo: Proposals</h2>
+
+<ul>
+<li>ClusterClass: Add proposal for worker version pinning in Cluster API managed topologies (#13892)</li>
+<li>Documentation/Core: Update in-place update proposal to add support for allowedOperations and retryAfterSeconds (#14035)</li>
+</ul>
+
+<h2 id="warning-breaking-changes">:warning: Breaking Changes</h2>
+
+<ul>
+<li>CAPD: Remove Docker resources (#14000)</li>
+<li>Dependency: Bump to controller-runtime v0.25 / controller-tools v0.22 (#14188)</li>
+</ul>
+
+<h2 id="sparkles-new-features">:sparkles: New Features</h2>
+
+<ul>
+<li>API/ClusterClass: Add worker version pinning API and validation (#14036)</li>
+<li>CABPK: Add cloud-init write_files defer support (#14182)</li>
+<li>CAPD: Add CAPD_DOCKER_NETWORK environment variable (#14041)</li>
+<li>CAPD: Implement v1beta2 contract for devmachinepool (#14099)</li>
+<li>CAPD: Refactor CAPD folder structure (#14069)</li>
+<li>CI: OmitToolVersion (#14376)</li>
+<li>ClusterCache: Allow configured exec providers in ClusterCache (#14525)</li>
+<li>ClusterClass: ClusterClass without template objects (#14092)</li>
+<li>ClusterClass: Promote ClusterTopology to beta and enabled per default (#14398)</li>
+<li>ClusterClass: Validate apiVersion for reliant CRDs (#13954)</li>
+<li>clusterctl: Add cluster-api-provider-exoscale to the built-in infrastructure provider list (#14306)</li>
+<li>clusterctl: Add cluster-api-provider-kairos to the built-in bootstrap and control plane provider list (#14045)</li>
+<li>clusterctl: Add cluster-api-provider-kairos-fleet to the built-in infrastructure provider list (#14046)</li>
+<li>Devtools: Add AGENTS.md (#14494)</li>
+<li>KCP: Implement AffectsAvailability for KCP in-place updates (#14200)</li>
+<li>KCP: Implement allowedOperations for KCP CanUpdateMachine hook (#14367)</li>
+<li>KCP: Implement RetryAfterSeconds for CanUpdateMachine (#14350)</li>
+<li>Machine/KCP/MachinePool/MachineSet: Introduce DynamicCache, BootstrapConfig/InfraMachine API types &amp; dynamic KCP cache config (#13803)</li>
+<li>Machine: Add updateStatus to UpdateMachine hook (#14385)</li>
+<li>Machine: Implement Machine status.version (#14520)</li>
+<li>Machine: Promote MachineTaintPropagation feature gate to beta and enable it per default (#14395)</li>
+<li>MachineDeployment: Clarify MachineDeployment spec.paused docs and surface paused rollouts (#14347)</li>
+<li>MachineDeployment: Implement AffectsAvailability for MD in-place updates (#14195)</li>
+<li>MachineDeployment: Implement allowedOperations for MD CanUpdateMachineSet hook (#14378)</li>
+<li>MachineHealthCheck: Extend MHC to introduce CEL-based health evaluation (#14297)</li>
+<li>MachinePool: Add MachinesUpToDate condition to MachinePool (#13929)</li>
+<li>Security: Add &ndash;tls-curve-preferences flag to manager options (#14157)</li>
+</ul>
+
+<h2 id="bug-bug-fixes">:bug: Bug Fixes</h2>
+
+<ul>
+<li>API: Don&rsquo;t use cache with CRD migrator (#14116)</li>
+<li>Bootstrap: Allow worker join with a cluster CA Secret that has only tls.crt (#14389)</li>
+<li>Bootstrap: Execute /etc/kubeadm.sh via /bin/bash for /etc noexec compatibility (#13970)</li>
+<li>Bootstrap: Fix ParseSecretName round-trip for purposes containing hyphens (#14040)</li>
+<li>CABPK: Make CABPK bootstrap token generate reentrant (#14101)</li>
+<li>CABPK: Read the control plane only for templated files (#14470)</li>
+<li>CI: Bump machine to <code>highcpu-32</code> (#14214)</li>
+<li>CI: Bump timeout to 1hr (#14191)</li>
+<li>CI: Bump timeout to 2hr (#14209)</li>
+<li>Cluster: Also set cluster-name label even if BeforeClusterCreate hook is blocking (#14323)</li>
+<li>Cluster: Also set cluster-name label on Clusters without ClusterClass (#14308)</li>
+<li>Cluster: Fix ControlPlaneInitialized reason when the control plane does not exist (#14431)</li>
+<li>ClusterCache: Apply Options.ClusterFilter in SetupWithManager (#14119)</li>
+<li>ClusterClass: Fix CEL validation of top-level array variables in ClusterClass (#14396)</li>
+<li>ClusterClass: Fix Machine taint propagation in the Cluster topology controller for the v1beta1 contract (#13984)</li>
+<li>ClusterClass: Lifecycle hooks fix (#14171)</li>
+<li>ClusterClass: Stop overwriting rollout.strategy from ClusterClass if rollout.after is set on Cluster (#14492)</li>
+<li>clusterctl/Security: Point the huawei provider to its relocated repository (#14239)</li>
+<li>clusterctl: Convert CAPI resources in generic Lists (#14090)</li>
+<li>clusterctl: Fix move for CRD kinds ending in &ldquo;List&rdquo; (#14489)</li>
+<li>clusterctl: Let delete finish a delete that failed part way (#14380)</li>
+<li>ClusterResourceSet: Patch increased memory consumption (#14031)</li>
+<li>Conditions: Fix deprecate condition utils (#14130)</li>
+<li>Devtools: Fix Grafana deployment (#13997)</li>
+<li>Devtools: Fix parallel build of binaries in Tiltfile (#13989)</li>
+<li>e2e: Fix the source links in e2e config to be allowed and kept as they are (#14372)</li>
+<li>KCP: Avoid deleting learners after Node registration (#14199)</li>
+<li>KCP: Deduplicate KCP preflightchecks (#14170)</li>
+<li>KCP: Fix KCP remediation with external etcd (#14536)</li>
+<li>KCP: Fix KCP rollout issue after upgrade from CAPI v1.11 (#14167)</li>
+<li>KCP: Fix race in KCP proxy DialContext (#14266)</li>
+<li>KCP: KCP should not remediate machines unhealthy since before MinHealthyPeriod expires (#14331)</li>
+<li>KCP: Support KCP in-place updates when coredns and kube-proxy phases are skipped (#14362)</li>
+<li>KCP: Try to match etcd member to machine being deleted by KCP (#14258)</li>
+<li>Machine/MachineSet: Gracefully handle not-found when resolving owner references (#13510)</li>
+<li>Machine: Fix MachineDrainRules WaitCompleted behavior (#14538)</li>
+<li>Machine: Measure nodeDeletionTimeout from node deletion start (#14026)</li>
+<li>Machine: Requeue Machines waiting for their Node before the control plane is initialized (#14303)</li>
+<li>Machine: Stop checking kubelet version against an empty version (#14375)</li>
+<li>MachineHealthCheck: Fix MHC expression (#14450)</li>
+<li>MachinePool: Conditionally delegate taint removal (#14053)</li>
+<li>MachinePool: Fix inverted nil guards when a MachinePool records a failure (#14234)</li>
+<li>MachinePool: Propagate MachinePool template deletion timeouts to Machines (#14455)</li>
+<li>MachineSet: Fix retry to remove finalizer in MS topology reconciler (#13987)</li>
+<li>Misc: Implement support for multiNamespaceInformer in controller util consistency store (#14283)</li>
+<li>Release: Ignore cherry-picked PR suffixes in release notes (#14330)</li>
+<li>Runtime SDK: Fix behavior of ExtensionConfig failurePolicy (#14468)</li>
+<li>Runtime SDK: Fix catalog name computed by runtimecatalog.New (#14486)</li>
+<li>Testing: Resolve data race in inmemory proxy Conn deadline setters (#14248)</li>
+<li>util: Return an error from RegenerateSecret if the cluster is missing from the kubeconfig (#14444)</li>
+</ul>
+
+<h2 id="seedling-others-1">:seedling: Others</h2>
+
+<ul>
+<li>API: Optimize memory usage of conversion by only setting required fields in annotation (#14075)</li>
+<li>CABPK: Stop handling Kubernetes &lt;= v1.30 in CABPK (#14083)</li>
+<li>CI: Bump gcb-docker-gcloud to a prod image (#14037)</li>
+<li>CI: Bump golang.org/x/net to v0.62.0 (#14471)</li>
+<li>CI: Bump kpromo to v4.8.1 (#14459)</li>
+<li>CI: Drop Docker golangci-lint excludes (#14077)</li>
+<li>CI: Fallback to alternate locations for Trivy DB (#14409)</li>
+<li>CI: Improve dependabot workflow (#14273)</li>
+<li>CI: Improve Kubernetes version resolution (#14270)</li>
+<li>CI: Remove the deleted Hivelocity infrastructure provider (#14051)</li>
+<li>CI: Rename dependabot action, add comments, cleanup .golangci.yaml (#14472)</li>
+<li>CI: Stop trying to bump sigs.k8s.io/kubebuilder/docs/book/utils with dependabot (#14111)</li>
+<li>CI: Update matrix to drop release-1.12 (#14094)</li>
+<li>CI: Update matrix to include release 1.14 (#14018)</li>
+<li>ClusterCache: Reject file-based credentials in kubeconfigs (#14432)</li>
+<li>ClusterClass/MachineDeployment/Cluster: Enforce rollout strategy/type consistency and warn on disabled topology MHC overrides (#13368)</li>
+<li>ClusterClass/MachinePool/Cluster: Improve API validation for Cluster, ClusterClass and MachinePools (#14483)</li>
+<li>ClusterClass/MachineSet/MachineDeployment: Merge topology MachineDeployment and MachineSet controllers into the regular controllers (#14394)</li>
+<li>ClusterClass: Extract Cluster topology version validation into entry points (#14241)</li>
+<li>ClusterClass: Increase MD/MS topology reconciler concurrency to 25 (#14002)</li>
+<li>clusterctl: Bump cert-manager to v1.21.1 (#14010)</li>
+<li>clusterctl: Bump cert-manager to v1.21.2 (#14233)</li>
+<li>clusterctl: Bump cert-manager to v1.21.3 (#14428)</li>
+<li>clusterctl: Clusterctl tree should not group machines with different version (#14433)</li>
+<li>clusterctl: Remove dead provider-namespace Secret discovery code (#14451)</li>
+<li>clusterctl: Reset global viper state in viperReader Set test (#14284)</li>
+<li>ClusterResourceSet: Remove CRB clusterName migration logic (#14082)</li>
+<li>Community meeting: OWNERS file maintenance (#14416)</li>
+<li>Conditions: Make condition message lists consistent (#14363)</li>
+<li>Dependency/clusterctl: Upgrade google/go-github to v92 (#14125)</li>
+<li>Dependency: Bump corefile-migration to v1.0.35 (#14115)</li>
+<li>Dependency: Bump corefile-migration to v1.0.36 (#14415)</li>
+<li>Dependency: Bump Go Version to 1.26.6 (#14096)</li>
+<li>Dependency: Bump google.golang.org/grpc + golang.org/x/crypto to fix CVEs (#14204)</li>
+<li>Dependency: Bump k8s to v0.37.3 (#14588)</li>
+<li>Dependency: Bump kustomize to v5.8.2 (#14499)</li>
+<li>Dependency: Bump to CR main &amp; k8s.io/* v0.37.0 (#14138)</li>
+<li>Dependency: Update Otel Version to v1.45.0 (#14313)</li>
+<li>Devtools: Add verify for downloaded binaries (#14272)</li>
+<li>Devtools: Bump golangci-lint to v2.15.0 (#14487)</li>
+<li>Devtools: Bump Parca to v0.29.1 (#14265)</li>
+<li>Devtools: Drop log dashboard (#14462)</li>
+<li>Devtools: Move .markdownlinkcheck.json to hack/config (#14509)</li>
+<li>Devtools: Move build output folders to _output (#14501)</li>
+<li>Devtools: Move clusterctl-settings.json to cmd/clusterctl/hack (#14502)</li>
+<li>Devtools: Move golangci config (#14510)</li>
+<li>Devtools: Use smaller image for tilt (#14249)</li>
+<li>e2e: Bump K8s version used for testing to v1.38.0-beta.0 (#14465)</li>
+<li>e2e: Bump kind to v0.33.0 (#14141)</li>
+<li>e2e: Bump Kubernetes 1.37.0-rc.0 (#14058)</li>
+<li>e2e: Bump to Kubernetes v1.37.0 (#14139)</li>
+<li>e2e: Bump to Kubernetes v1.37.0-rc.1 (#14105)</li>
+<li>e2e: Check for duplicate informers in e2e tests (#14137)</li>
+<li>e2e: Drop syncer from in-memory server (#13986)</li>
+<li>e2e: Drop version from in-place test extension (#14457)</li>
+<li>e2e: Extend e2e tests to detect double rollouts (#14268)</li>
+<li>e2e: Fix debug endpoint for in-memory server (#13990)</li>
+<li>e2e: Increase clusterctl and e2e test dry-run cluster-template timeouts (#14013)</li>
+<li>e2e: Increase e2e test concurrency (#13898)</li>
+<li>e2e: Install the minimum required kind version for e2e test (#14176)</li>
+<li>e2e: Make e2e fail on controller pod restarts (#14289)</li>
+<li>e2e: Pin kind binary version and download exact version (#14337)</li>
+<li>e2e: Prepare main branch for v1.15 (#14005)</li>
+<li>e2e: Remove test/e2e main metadata.yaml (#14498)</li>
+<li>e2e: Start testing against Kubernetes v1.38 (#14146)</li>
+<li>e2e: Store pod resources of management cluster into artifacts (#14293)</li>
+<li>e2e: Surface <code>ContainerProvisioned</code> condition when container creation fails (#14342)</li>
+<li>KCP/MachineDeployment: Handle extension errors the same way in KCP, MD &amp; Machine controllers (#14402)</li>
+<li>KCP/MachineSet/MachineDeployment/MachineHealthCheck: Standardize usage of reconcileStartTime (#14403)</li>
+<li>KCP/MachineSet/MachineDeployment: Also propagate fields if MD/MS are deleting (#14500)</li>
+<li>KCP/MachineSet: Avoid unnecessary memory allocation in ssa.Patch after cache hit (#14085)</li>
+<li>KCP: Cluster-admins CRB in KCP (#14081)</li>
+<li>KCP: Fix race conditions in KCP unit tests (#14221)</li>
+<li>KCP: Further optimize KCP cache config (#14084)</li>
+<li>KCP: Improve KCP remediation annotation handling (#14215)</li>
+<li>KCP: Propagate DNS image info to the kubeadm config map on update (#14515)</li>
+<li>KCP: Reset MaxRetry when the unhealthy machine is outdated (#14369)</li>
+<li>KCP: Reset remediation sequence when starting in-place update (#14458)</li>
+<li>Logging: Add Log rate limiting (#14422)</li>
+<li>Logging: Do not log paused change when setting the condition for the first time (#14479)</li>
+<li>Logging: Drop namespace from log messages (#14413)</li>
+<li>Logging: Improve diff logs (#14445)</li>
+<li>Logging: More log improvements (#14420)</li>
+<li>Logging: More log improvements (#14425)</li>
+<li>Logging: More log improvements (#14438)</li>
+<li>Logging: More log improvements (#14461)</li>
+<li>Machine: Get correct RV in Machine controller in-place update live get call (#14134)</li>
+<li>Machine: Improve logs machine lifecycle (#14405)</li>
+<li>Machine: Refactor UpdateMachine hook (#14382)</li>
+<li>Machine: Remove deprecated MachineWaitForVolumeDetachConsiderVolumeAttachments fg (#14078)</li>
+<li>MachineDeployment: Fix max-surge check-in rollout-planner (#13983)</li>
+<li>MachineDeployment: Handle rollout edge cases (#14312)</li>
+<li>MachineDeployment: Improve rollout planner golden files (#14201)</li>
+<li>MachineDeployment: Improve rollout sequence test (#14226)</li>
+<li>MachineDeployment: Log reconciled object name in Rollout planner sequence (#14257)</li>
+<li>MachineDeployment: Remove duplicated code between MachineSet controller and rollout planner (#14260)</li>
+<li>MachineDeployment: Simplify rollout after computation in MD controller (#14493)</li>
+<li>MachinePool: Add support for &ldquo;initialization completed&rdquo; to machine pools (#14030)</li>
+<li>MachinePool: Fixup MP unit tests after revert (#14286)</li>
+<li>Misc: Adding AI Disclosure to PR Template (#14334)</li>
+<li>Misc: Enable additional linters (#14466)</li>
+<li>Misc: Enable modernize linter and fix findings (#14532)</li>
+<li>Misc: Fixes for lint errors (#14497)</li>
+<li>Misc: Promote PriorityQueue and ReconcilerRateLimiting feature gates to GA (#14079)</li>
+<li>Misc: Reduce api module dependencies (#14530)</li>
+<li>Misc: Standardize cache package imports (#14126)</li>
+<li>Misc: Update Kubernetes bump issue template (#14155)</li>
+<li>Release: Remove deprecated MachineDeployment revision-history annotation (#14423)</li>
+<li>Release: Removing deprecated code (#14368)</li>
+<li>Release: Update kpromo version to v4.7.1 (#14329)</li>
+<li>Release: Update release issue template (#14017)</li>
+<li>Release: Updating v1.15 release team (#14222)</li>
+<li>Release: V1.15 release Team (#14091)</li>
+<li>Runtime SDK: Bound the size of successful extension responses (#14443)</li>
+<li>Runtime SDK: Code reorg runtime sdk server (#14485)</li>
+<li>Runtime SDK: Improve discovery (#14259)</li>
+<li>Runtime SDK: Move Runtime SDK client, registry and hooks to pkg/runtimesdk (#14484)</li>
+<li>Security: Bump go to 1.26.10 (#14392)</li>
+<li>Security: Bump go to 1.26.11 (#14517)</li>
+<li>Security: Bump go to 1.26.9 and deps for security (#14356)</li>
+<li>Security: Bump OpenTelemetry to v1.47.0 (#14518)</li>
+<li>Security: Fix typo in trivy DB mirror (#14447)</li>
+<li>Testing: Add contract labels to kubeadm CRDs in envtest (#14181)</li>
+<li>Testing: Bump envtest to v1.37.0 (#14145)</li>
+<li>Testing: Consider restart policy in containerHasTerminated (#14042)</li>
+<li>Testing: Fix flaky TestReconcileControlPlane by reading the Cluster with the API reader (#14295)</li>
+<li>Testing: Fix kubeconfig tests mutating shared validSecret fixture (#14285)</li>
+<li>Testing: Restore apiVersionGetter after unit tests (#14189)</li>
+<li>Testing: Use installed CRD refs in patch helper test fixtures (#14190)</li>
+<li>util: Add ClusterToControlPlaneMapFunc helper to util and remove ClusterToKubeadmControlPlane (#14274)</li>
+<li>util: Avoid DeepCopy in contract.GetGKMetadata (#14076)</li>
+<li>util: Move feature package to pkg/features (#14508)</li>
+<li>util: Remove deprecated types from remote/ packages (#13952)</li>
+<li>util: Remove deprecated util/record package (#13996)</li>
+<li>util: Use a random serial number for self-signed CA certificates (#14442)</li>
+</ul>
+
+<p>:book: Additionally, there have been 66 contributions to our documentation and book. (#13964, #13965, #13975, #13994, #14006, #14022, #14028, #14038, #14047, #14048, #14049, #14050, #14057, #14068, #14070, #14072, #14080, #14095, #14102, #14104, #14106, #14113, #14127, #14129, #14140, #14144, #14147, #14161, #14162, #14179, #14202, #14213, #14223, #14227, #14230, #14231, #14232, #14244, #14246, #14281, #14282, #14287, #14292, #14294, #14298, #14302, #14304, #14305, #14332, #14333, #14335, #14343, #14371, #14397, #14406, #14407, #14410, #14456, #14477, #14488, #14490, #14491, #14503, #14513, #14514, #14537)</p>
+
+<h2 id="question-sort-these-by-hand">:question: Sort these by hand</h2>
+
+<ul>
+<li>clusterctl: Fix clusterctl listing of resources whose kind ends in List (#14348)</li>
+</ul>
+
+<h2 id="dependencies-1">Dependencies</h2>
+
+<h3 id="added-1">Added</h3>
+
+<ul>
+<li>cloud.google.com/go/auth: v0.18.2</li>
+<li>github.com/apapsch/go-jsonmerge/v2: <a href="https://github.com/apapsch/go-jsonmerge/tree/v2.0.0" target="_blank">v2.0.0</a></li>
+<li>github.com/go-openapi/analysis: <a href="https://github.com/go-openapi/analysis/tree/v0.25.5" target="_blank">v0.25.5</a></li>
+<li>github.com/go-openapi/errors: <a href="https://github.com/go-openapi/errors/tree/v0.22.8" target="_blank">v0.22.8</a></li>
+<li>github.com/go-openapi/loads: <a href="https://github.com/go-openapi/loads/tree/v0.25.0" target="_blank">v0.25.0</a></li>
+<li>github.com/go-openapi/runtime/server-middleware: <a href="https://github.com/go-openapi/runtime/tree/server-middleware/v0.30.0" target="_blank">v0.30.0</a></li>
+<li>github.com/go-openapi/runtime: <a href="https://github.com/go-openapi/runtime/tree/v0.33.0" target="_blank">v0.33.0</a></li>
+<li>github.com/go-openapi/spec: <a href="https://github.com/go-openapi/spec/tree/v0.22.9" target="_blank">v0.22.9</a></li>
+<li>github.com/go-openapi/strfmt: <a href="https://github.com/go-openapi/strfmt/tree/v0.27.0" target="_blank">v0.27.0</a></li>
+<li>github.com/go-openapi/swag/cmdutils: <a href="https://github.com/go-openapi/swag/tree/cmdutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/conv: <a href="https://github.com/go-openapi/swag/tree/conv/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/fileutils: <a href="https://github.com/go-openapi/swag/tree/fileutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/jsonutils/fixtures_test: <a href="https://github.com/go-openapi/swag/tree/jsonutils/fixtures_test/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/jsonutils: <a href="https://github.com/go-openapi/swag/tree/jsonutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/loading: <a href="https://github.com/go-openapi/swag/tree/loading/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/mangling: <a href="https://github.com/go-openapi/swag/tree/mangling/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/netutils: <a href="https://github.com/go-openapi/swag/tree/netutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/pools: <a href="https://github.com/go-openapi/swag/tree/pools/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/stringutils: <a href="https://github.com/go-openapi/swag/tree/stringutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/typeutils: <a href="https://github.com/go-openapi/swag/tree/typeutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/swag/yamlutils: <a href="https://github.com/go-openapi/swag/tree/yamlutils/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/testify/enable/yaml/v2: v2.6.1</li>
+<li>github.com/go-openapi/testify/v2: <a href="https://github.com/go-openapi/testify/tree/v2.6.1" target="_blank">v2.6.1</a></li>
+<li>github.com/go-openapi/validate: <a href="https://github.com/go-openapi/validate/tree/v0.26.1" target="_blank">v0.26.1</a></li>
+<li>github.com/google/go-github/v92: <a href="https://github.com/google/go-github/tree/v92.0.0" target="_blank">v92.0.0</a></li>
+<li>github.com/google/s2a-go: <a href="https://github.com/google/s2a-go/tree/v0.1.9" target="_blank">v0.1.9</a></li>
+<li>github.com/googleapis/enterprise-certificate-proxy: <a href="https://github.com/googleapis/enterprise-certificate-proxy/tree/v0.3.11" target="_blank">v0.3.11</a></li>
+<li>github.com/oapi-codegen/runtime: <a href="https://github.com/oapi-codegen/runtime/tree/v1.6.0" target="_blank">v1.6.0</a></li>
+<li>github.com/oklog/ulid/v2: <a href="https://github.com/oklog/ulid/tree/v2.1.1" target="_blank">v2.1.1</a></li>
+<li>go.opentelemetry.io/otel/exporters/stdout/stdouttrace: v1.45.0</li>
+<li>go.opentelemetry.io/otel/log: v1.47.0</li>
+</ul>
+
+<h3 id="changed-1">Changed</h3>
+
+<ul>
+<li>cel.dev/expr: v0.25.1 → v0.25.2</li>
+<li>github.com/Azure/go-ansiterm: <a href="https://github.com/Azure/go-ansiterm/compare/306776e...faa5f7b" target="_blank">306776e → faa5f7b</a></li>
+<li>github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp: <a href="https://github.com/GoogleCloudPlatform/opentelemetry-operations-go/compare/detectors/gcp/v1.32.0...detectors/gcp/v1.33.0" target="_blank">v1.32.0 → v1.33.0</a></li>
+<li>github.com/chzyer/readline: <a href="https://github.com/chzyer/readline/compare/v1.5.1...2972be2" target="_blank">v1.5.1 → 2972be2</a></li>
+<li>github.com/coredns/corefile-migration: <a href="https://github.com/coredns/corefile-migration/compare/v1.0.34...v1.0.36" target="_blank">v1.0.34 → v1.0.36</a></li>
+<li>github.com/emicklei/go-restful/v3: <a href="https://github.com/emicklei/go-restful/compare/v3.13.0...v3.14.0" target="_blank">v3.13.0 → v3.14.0</a></li>
+<li>github.com/felixge/httpsnoop: <a href="https://github.com/felixge/httpsnoop/compare/v1.0.4...v1.1.0" target="_blank">v1.0.4 → v1.1.0</a></li>
+<li>github.com/fsnotify/fsnotify: <a href="https://github.com/fsnotify/fsnotify/compare/v1.9.0...v1.10.1" target="_blank">v1.9.0 → v1.10.1</a></li>
+<li>github.com/fxamacker/cbor/v2: <a href="https://github.com/fxamacker/cbor/compare/v2.9.0...v2.9.3" target="_blank">v2.9.0 → v2.9.3</a></li>
+<li>github.com/go-openapi/jsonpointer: <a href="https://github.com/go-openapi/jsonpointer/compare/v0.21.0...v1.0.0" target="_blank">v0.21.0 → v1.0.0</a></li>
+<li>github.com/go-openapi/jsonreference: <a href="https://github.com/go-openapi/jsonreference/compare/v0.20.2...v1.0.1" target="_blank">v0.20.2 → v1.0.1</a></li>
+<li>github.com/go-openapi/swag: <a href="https://github.com/go-openapi/swag/compare/v0.23.0...v0.29.1" target="_blank">v0.23.0 → v0.29.1</a></li>
+<li>github.com/go-viper/mapstructure/v2: <a href="https://github.com/go-viper/mapstructure/compare/v2.4.0...v2.5.0" target="_blank">v2.4.0 → v2.5.0</a></li>
+<li>github.com/golang-jwt/jwt/v5: <a href="https://github.com/golang-jwt/jwt/compare/v5.3.0...v5.3.1" target="_blank">v5.3.0 → v5.3.1</a></li>
+<li>github.com/google/cel-go: <a href="https://github.com/google/cel-go/compare/v0.29.0...v0.30.0" target="_blank">v0.29.0 → v0.30.0</a></li>
+<li>github.com/google/gnostic-models: <a href="https://github.com/google/gnostic-models/compare/v0.7.0...v0.7.1" target="_blank">v0.7.0 → v0.7.1</a></li>
+<li>github.com/googleapis/gax-go/v2: <a href="https://github.com/googleapis/gax-go/compare/v2.0.5...v2.17.0" target="_blank">v2.0.5 → v2.17.0</a></li>
+<li>github.com/grpc-ecosystem/grpc-gateway/v2: <a href="https://github.com/grpc-ecosystem/grpc-gateway/compare/v2.28.0...v2.30.0" target="_blank">v2.28.0 → v2.30.0</a></li>
+<li>github.com/ianlancetaylor/demangle: <a href="https://github.com/ianlancetaylor/demangle/compare/f615e6b...5e5cf60" target="_blank">f615e6b → 5e5cf60</a></li>
+<li>github.com/klauspost/compress: <a href="https://github.com/klauspost/compress/compare/v1.18.0...v1.19.1" target="_blank">v1.18.0 → v1.19.1</a></li>
+<li>github.com/moby/term: <a href="https://github.com/moby/term/compare/v0.5.0...v0.5.2" target="_blank">v0.5.0 → v0.5.2</a></li>
+<li>github.com/olekukonko/tablewriter: <a href="https://github.com/olekukonko/tablewriter/compare/v1.1.4...v1.1.5" target="_blank">v1.1.4 → v1.1.5</a></li>
+<li>github.com/onsi/ginkgo/v2: <a href="https://github.com/onsi/ginkgo/compare/v2.32.0...v2.34.0" target="_blank">v2.32.0 → v2.34.0</a></li>
+<li>github.com/onsi/gomega: <a href="https://github.com/onsi/gomega/compare/v1.42.1...v1.44.0" target="_blank">v1.42.1 → v1.44.0</a></li>
+<li>github.com/prometheus/client_golang: <a href="https://github.com/prometheus/client_golang/compare/v1.23.2...v1.24.1" target="_blank">v1.23.2 → v1.24.1</a></li>
+<li>github.com/prometheus/client_model: <a href="https://github.com/prometheus/client_model/compare/v0.6.2...v0.6.3" target="_blank">v0.6.2 → v0.6.3</a></li>
+<li>github.com/prometheus/common: <a href="https://github.com/prometheus/common/compare/v0.67.5...v0.70.1" target="_blank">v0.67.5 → v0.70.1</a></li>
+<li>github.com/prometheus/procfs: <a href="https://github.com/prometheus/procfs/compare/v0.19.2...v0.21.1" target="_blank">v0.19.2 → v0.21.1</a></li>
+<li>github.com/sirupsen/logrus: <a href="https://github.com/sirupsen/logrus/compare/v1.9.3...v1.9.4" target="_blank">v1.9.3 → v1.9.4</a></li>
+<li>github.com/spf13/pflag: <a href="https://github.com/spf13/pflag/compare/v1.0.10...v1.1.0" target="_blank">v1.0.10 → v1.1.0</a></li>
+<li>github.com/spiffe/go-spiffe/v2: <a href="https://github.com/spiffe/go-spiffe/compare/v2.6.0...v2.7.0" target="_blank">v2.6.0 → v2.7.0</a></li>
+<li>github.com/stretchr/objx: <a href="https://github.com/stretchr/objx/compare/v0.5.2...v0.5.3" target="_blank">v0.5.2 → v0.5.3</a></li>
+<li>github.com/stretchr/testify: <a href="https://github.com/stretchr/testify/compare/v1.11.1...v1.12.1" target="_blank">v1.11.1 → v1.12.1</a></li>
+<li>go.etcd.io/bbolt: v1.4.3 → v1.5.0</li>
+<li>go.etcd.io/etcd/api/v3: v3.6.14 → v3.7.4</li>
+<li>go.etcd.io/etcd/client/pkg/v3: v3.6.14 → v3.7.4</li>
+<li>go.etcd.io/etcd/client/v3: v3.6.14 → v3.7.4</li>
+<li>go.etcd.io/etcd/pkg/v3: v3.6.8 → v3.7.0</li>
+<li>go.etcd.io/etcd/server/v3: v3.6.8 → v3.7.0</li>
+<li>go.etcd.io/raft/v3: v3.6.0 → v3.7.0</li>
+<li>go.opentelemetry.io/contrib/detectors/gcp: v1.43.0 → v1.44.0</li>
+<li>go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc: v0.65.0 → v0.70.0</li>
+<li>go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp: v0.65.0 → v0.70.0</li>
+<li>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/exporters/otlp/otlptrace: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/metric: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/sdk/metric: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/sdk: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/trace: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/proto/otlp: v1.10.0 → v1.11.0</li>
+<li>go.yaml.in/yaml/v2: v2.4.3 → v2.4.4</li>
+<li>go.yaml.in/yaml/v3: v3.0.4 → v3.0.5</li>
+<li>golang.org/x/crypto: v0.53.0 → v0.58.0</li>
+<li>golang.org/x/exp: 944ab1f → 746e56f</li>
+<li>golang.org/x/mod: v0.37.0 → v0.41.0</li>
+<li>golang.org/x/net: v0.56.0 → v0.62.0</li>
+<li>golang.org/x/oauth2: v0.36.0 → v0.38.0</li>
+<li>golang.org/x/sync: v0.22.0 → v0.24.0</li>
+<li>golang.org/x/sys: v0.46.0 → v0.49.0</li>
+<li>golang.org/x/term: v0.44.0 → v0.47.0</li>
+<li>golang.org/x/text: v0.40.0 → v0.43.0</li>
+<li>golang.org/x/time: v0.14.0 → v0.15.0</li>
+<li>golang.org/x/tools: v0.47.0 → v0.51.0</li>
+<li>golang.org/x/xerrors: 5ec99f8 → 9bdfabe</li>
+<li>google.golang.org/genproto/googleapis/api: afd174a → 8a89bd6</li>
+<li>google.golang.org/genproto/googleapis/rpc: afd174a → 8a89bd6</li>
+<li>google.golang.org/grpc: v1.82.1 → v1.83.2</li>
+<li>google.golang.org/protobuf: f2248ac → v1.36.12</li>
+<li>k8s.io/api: v0.36.3 → v0.37.3</li>
+<li>k8s.io/apiextensions-apiserver: v0.36.3 → v0.37.3</li>
+<li>k8s.io/apimachinery: v0.36.3 → v0.37.3</li>
+<li>k8s.io/apiserver: v0.36.3 → v0.37.3</li>
+<li>k8s.io/client-go: v0.36.3 → v0.37.3</li>
+<li>k8s.io/cluster-bootstrap: v0.36.3 → v0.37.3</li>
+<li>k8s.io/code-generator: v0.36.3 → v0.37.3</li>
+<li>k8s.io/component-base: v0.36.3 → v0.37.3</li>
+<li>k8s.io/gengo/v2: ec3ebc5 → 25e2208</li>
+<li>k8s.io/kms: v0.36.3 → v0.37.3</li>
+<li>k8s.io/kube-openapi: 43fb72c → be32def</li>
+<li>k8s.io/streaming: v0.36.3 → v0.37.3</li>
+<li>k8s.io/utils: b8788ab → cf1189d</li>
+<li>sigs.k8s.io/apiserver-network-proxy/konnectivity-client: v0.34.0 → v0.36.0</li>
+<li>sigs.k8s.io/controller-runtime: v0.24.1 → v0.25.3</li>
+</ul>
+
+<h3 id="removed-1">Removed</h3>
+
+<ul>
+<li>github.com/antihax/optional: <a href="https://github.com/antihax/optional/tree/v1.0.0" target="_blank">v1.0.0</a></li>
+<li>github.com/creack/pty: <a href="https://github.com/creack/pty/tree/v1.1.9" target="_blank">v1.1.9</a></li>
+<li>github.com/gogo/protobuf: <a href="https://github.com/gogo/protobuf/tree/v1.3.2" target="_blank">v1.3.2</a></li>
+<li>github.com/google/go-github/v82: <a href="https://github.com/google/go-github/tree/v82.0.0" target="_blank">v82.0.0</a></li>
+<li>github.com/josharian/intern: <a href="https://github.com/josharian/intern/tree/v1.0.0" target="_blank">v1.0.0</a></li>
+<li>github.com/kisielk/errcheck: <a href="https://github.com/kisielk/errcheck/tree/v1.5.0" target="_blank">v1.5.0</a></li>
+<li>github.com/mailru/easyjson: <a href="https://github.com/mailru/easyjson/tree/v0.7.7" target="_blank">v0.7.7</a></li>
+<li>github.com/matttproud/golang_protobuf_extensions: <a href="https://github.com/matttproud/golang_protobuf_extensions/tree/v1.0.1" target="_blank">v1.0.1</a></li>
+<li>github.com/stoewer/go-strcase: <a href="https://github.com/stoewer/go-strcase/tree/v1.3.0" target="_blank">v1.3.0</a></li>
+<li>github.com/yuin/goldmark: <a href="https://github.com/yuin/goldmark/tree/v1.4.13" target="_blank">v1.4.13</a></li>
+<li>golang.org/x/telemetry: 59b4966</li>
+</ul>
+
+<p></details>
+<br/>
+<em>Thanks to all our contributors!</em> 😊</p>
+<br><h2>kubernetes-sigs/cluster-api-provider-vsphere</h2> <h3>Release notes for v1.18.0-rc.1</h3><h4>2026-12-02</h4><p>🚨 This is a RELEASE CANDIDATE. Use it only for testing purposes. If you find any bugs, file an <a href="https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/issues/new" target="_blank">issue</a>.</p>
+
+<h2 id="highlights">Highlights</h2>
+
+<ul>
+<li><p>Graduations:</p>
+
+<ul>
+<li>PriorityQueue and ReconcilerRateLimiting feature gates to GA (#4262)</li>
+</ul></li>
+
+<li><p>Supervisor:</p>
+
+<ul>
+<li><p>Improvement to network configuration options</p>
+
+<ul>
+<li>Support per-cluster network provider</li>
+<li>Add the Externally Managed Network Provider</li>
+</ul></li>
+
+<li><p>Improvements to placement configuration options</p>
+
+<ul>
+<li>Add strict anti-affinity</li>
+</ul></li>
+
+<li><p>Other</p>
+
+<ul>
+<li>Expose additional parameters for volume configuration</li>
+</ul></li>
+</ul></li>
+</ul>
+
+<h2 id="deprecation-warning">Deprecation Warning</h2>
+
+<p>Important:</p>
+
+<ul>
+<li>The v1beta1 API version is on track to be unserved in CAPV v1.21. All the consumers of this API version should migrate to v1beta2 ASAP.</li>
+</ul>
+
+<h2 id="changes-since-v1-18-0-rc-0">Changes since v1.18.0-rc.0</h2>
+
+<h2 id="chart-with-upwards-trend-overview">:chart_with_upwards_trend: Overview</h2>
+
+<ul>
+<li>2 new commits merged</li>
+</ul>
+
+<h2 id="seedling-others">:seedling: Others</h2>
+
+<ul>
+<li>Bump CAPI to v1.15.0-rc.1 (#4355)</li>
+<li>Bump the all-go-mod-patch-and-minor group across 3 directories with 6 updates (#4352)</li>
+</ul>
+
+<h2 id="dependencies">Dependencies</h2>
+
+<h3 id="added">Added</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="changed">Changed</h3>
+
+<ul>
+<li>k8s.io/api: v0.37.2 → v0.37.3</li>
+<li>k8s.io/apiextensions-apiserver: v0.37.2 → v0.37.3</li>
+<li>k8s.io/apimachinery: v0.37.2 → v0.37.3</li>
+<li>k8s.io/apiserver: v0.37.2 → v0.37.3</li>
+<li>k8s.io/client-go: v0.37.2 → v0.37.3</li>
+<li>k8s.io/cluster-bootstrap: v0.37.2 → v0.37.3</li>
+<li>k8s.io/code-generator: v0.37.2 → v0.37.3</li>
+<li>k8s.io/component-base: v0.37.2 → v0.37.3</li>
+<li>k8s.io/kms: v0.37.2 → v0.37.3</li>
+<li>k8s.io/streaming: v0.37.2 → v0.37.3</li>
+<li>sigs.k8s.io/cluster-api/api: v1.15.0-rc.0 → v1.15.0-rc.1</li>
+<li>sigs.k8s.io/cluster-api: v1.15.0-rc.0 → v1.15.0-rc.1</li>
+</ul>
+
+<h3 id="removed">Removed</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h2 id="fixme-consistency-errors">FIXME: Consistency errors!</h2>
+
+<p>PR number 4118 identified from commits, not found in the PR list</p>
+
+<dl>
+<dt><summary>More details about the release</summary></dt>
+</dl>
+
+<p>:warning: <strong>RELEASE CANDIDATE NOTES</strong> :warning:</p>
+
+<h2 id="highlights-1">Highlights</h2>
+
+<ul>
+<li>REPLACE ME</li>
+</ul>
+
+<h2 id="changes-since-v1-17-0">Changes since v1.17.0</h2>
+
+<h2 id="chart-with-upwards-trend-overview-1">:chart_with_upwards_trend: Overview</h2>
+
+<ul>
+<li>122 new commits merged</li>
+<li>1 breaking change :warning:</li>
+<li>8 feature additions ✨</li>
+<li>7 bugs fixed 🐛</li>
+</ul>
+
+<h2 id="warning-breaking-changes">:warning: Breaking Changes</h2>
+
+<ul>
+<li>Bump to CAPI main + CR v0.25 / CT v0.22 (#4195)</li>
+</ul>
+
+<h2 id="sparkles-new-features">:sparkles: New Features</h2>
+
+<ul>
+<li>Add AGENTS.md (#4319)</li>
+<li>Add per-cluster network provider support (#4072)</li>
+<li>Add strict anti-affinity support for Supervisor worker VSphereMachine (#4254)</li>
+<li>Add support for host maintenance (#4291)</li>
+<li>Bump to controller-gen v0.23 and enable crd:omitToolVersion (#4257)</li>
+<li>Expose all vm-operator volume parameters in VSphereMachine spec.volumes (#4248)</li>
+<li>Omit apiVersion from PolicyRef (#4124)</li>
+<li>Support Externally Managed Network Provider (#4096)</li>
+</ul>
+
+<h2 id="bug-bug-fixes">:bug: Bug Fixes</h2>
+
+<ul>
+<li>Allow full-length IPv6 CIDRs in ipAddrs and route destinations (#4273)</li>
+<li>Default value for graceful shutdown timeout (#4158)</li>
+<li>Do not leak VMs whose datastore is inaccessible on delete (#4261)</li>
+<li>Don&rsquo;t use cache with CRD migrator (#4159)</li>
+<li>Fix typo in trivy DB mirror (#4295)</li>
+<li>Retry cluster module removal instead of dropping it from spec (#4225)</li>
+<li>Scope policies immutability CEL to VSphereMachine (#4145)</li>
+</ul>
+
+<h2 id="seedling-others-1">:seedling: Others</h2>
+
+<ul>
+<li>Add janitor allowed prefix (#4208)</li>
+<li>Add testctl util (#4122)</li>
+<li>Add tool to cleanup scale env (#4147)</li>
+<li>Add verify for downloaded binaries (#4210)</li>
+<li>Allow empty name when network reference is NSX Tier-1 (#4302)</li>
+<li>Avoid global locking during session creation (#4266)</li>
+<li>Avoid shared template across go routines (#4207)</li>
+<li>Bump boskosctl image (#4239)</li>
+<li>Bump CAPI to v1.15.0-rc.1 (#4355)</li>
+<li>Bump CAPI v1.14.1 (#4187)</li>
+<li>Bump capi v1.15.0-beta.0 (#4300)</li>
+<li>Bump CPI to v1.37.0 (#4172)</li>
+<li>Bump CPI to v1.38.0-beta.0 (#4304)</li>
+<li>Bump envtest to v1.37.0 (#4173)</li>
+<li>Bump gcb-docker-gcloud to a prod image (#4137)</li>
+<li>Bump go 1.26.10 (#4274)</li>
+<li>Bump go, fix vulnerabilities (#4258)</li>
+<li>Bump golang.org/x/net to v0.62.0 (#4311)</li>
+<li>Bump golangci-lint to v2.15.0 (#4317)</li>
+<li>Bump google.golang.org/grpc to fix CVEs (#4200)</li>
+<li>Bump google.golang.org/grpc to v1.83.2 to fix CVEs (#4213)</li>
+<li>Bump in-cluster IPAM provider (#4121)</li>
+<li>Bump K8s version used for testing to v1.38.0-beta.0 (#4307)</li>
+<li>Bump kpromo to 4.7.1 (#4249)</li>
+<li>Bump kpromo to v4.8.1 (#4301)</li>
+<li>Bump KUBERNETES_VERSION_MANAGEMENT_LATEST_CI to v1.38, avoid conflicts in vsphere.yaml (#4182)</li>
+<li>Bump otel and Go to v1.26.11 to fix CVEs (#4321)</li>
+<li>Bump otel to v1.45 to fix CVEs (#4250)</li>
+<li>Bump test extension ExtensionConfig to v1beta2 (#4184)</li>
+<li>Bump the all-go-mod-patch-and-minor group across 3 directories with 6 updates (#4352)</li>
+<li>Bump to CAPI v1.14.0 (#4138)</li>
+<li>Bump to CAPI v1.14.0-rc.1 (#4125)</li>
+<li>Bump to CAPI v1.15.0-beta.1 (#4325)</li>
+<li>Bump to CAPI v1.15.0-rc.0 (#4329)</li>
+<li>Bump to CPI v1.37.0-rc.0 (#4134)</li>
+<li>Bump to Go 1.26.6 (#4148)</li>
+<li>Bump to Kubernetes v1.37.0 (#4167)</li>
+<li>Bump to Kubernetes v1.37.0-rc.1 (#4153)</li>
+<li>Bump vSphere CSI driver from v3.3.1 to v3.8.0 (#4285)</li>
+<li>Check device unit numbers to avoid panics (#4287)</li>
+<li>Cleanup conformance test YAMLs + exclude failing Secret tests (#4292)</li>
+<li>Clear guestinfo user data after boot (#4290)</li>
+<li>Dependabot: also bump dependencies in packaging Go module (#4314)</li>
+<li>Drop release-1.15 tests (#4192)</li>
+<li>E2e: stream logs for CPI and CSI to artifacts (#4109)</li>
+<li>Enable additional linters (#4313)</li>
+<li>Enable modernize linter and fix findings (#4328)</li>
+<li>Enforce tls thumbprint must be set in NewVSphereClients (#4240)</li>
+<li>Fallback to alternate locations for Trivy DB (#4275)</li>
+<li>Improve artifact cleanup (#4211)</li>
+<li>Improve dependabot workflow (#4205)</li>
+<li>Improve Kubernetes version resolution (#4212)</li>
+<li>Include thumbprint in the session cache key (#4288)</li>
+<li>Limit size of names generated from templates (#4204)</li>
+<li>Log improvements (#4306)</li>
+<li>Map v1alpha6 to 9.1.3, and add .0 suffix to 8.0 &amp; 9.1, Bump 9.1.3 to ca004a72d870 (#4282)</li>
+<li>Move healthCheck config in scale e2e test flavor from Cluster to ClusterClass (#4223)</li>
+<li>Only delete owned Secrets during VSphereCluster deletion (#4269)</li>
+<li>Only delete owned Secrets during VSphereClusterIdentity deletion (#4270)</li>
+<li>Only wait one per VM for IP addresses (#4286)</li>
+<li>OWNERS file maintenance (#4281)</li>
+<li>Pin boskosctl image (#4216)</li>
+<li>Pin codecov actions (#4327)</li>
+<li>Pin kube-vip image to sha (#4265)</li>
+<li>Prepare main branch for v1.18 (#4193)</li>
+<li>Promote PriorityQueue and ReconcilerRatelimiting to GA (#4262)</li>
+<li>Reduce logs verbosity (#4263)</li>
+<li>Remove credentials file watch (#4289)</li>
+<li>Rename dependabot action, add comments (#4316)</li>
+<li>Sanitize COREOS_CUSTOM_HOSTNAME (#4226)</li>
+<li>Shell quote janitor output (#4209)</li>
+<li>Start testing Kubernetes v1.38 (#4174)</li>
+<li>Start testing with Kubernetes v1.37.0-rc.0 (#4130)</li>
+<li>Stop spinning indefinitely in edge cases during encode (#4271)</li>
+<li>Update existing VM network interfaces in-place to preserve unmanaged fields (#4303)</li>
+<li>Use 1.37 OVA (#4171)</li>
+</ul>
+
+<p>:book: Additionally, there have been 7 contributions to our documentation and book. (#4110, #4170, #4175, #4188, #4196, #4318, #4326)</p>
+
+<h2 id="dependencies-1">Dependencies</h2>
+
+<h3 id="added-1">Added</h3>
+
+<ul>
+<li>cloud.google.com/go/auth: v0.18.2</li>
+<li>github.com/apapsch/go-jsonmerge/v2: <a href="https://github.com/apapsch/go-jsonmerge/tree/v2.0.0" target="_blank">v2.0.0</a></li>
+<li>github.com/go-openapi/analysis: <a href="https://github.com/go-openapi/analysis/tree/v0.25.5" target="_blank">v0.25.5</a></li>
+<li>github.com/go-openapi/errors: <a href="https://github.com/go-openapi/errors/tree/v0.22.8" target="_blank">v0.22.8</a></li>
+<li>github.com/go-openapi/loads: <a href="https://github.com/go-openapi/loads/tree/v0.25.0" target="_blank">v0.25.0</a></li>
+<li>github.com/go-openapi/runtime/server-middleware: <a href="https://github.com/go-openapi/runtime/tree/server-middleware/v0.30.0" target="_blank">v0.30.0</a></li>
+<li>github.com/go-openapi/runtime: <a href="https://github.com/go-openapi/runtime/tree/v0.33.0" target="_blank">v0.33.0</a></li>
+<li>github.com/go-openapi/spec: <a href="https://github.com/go-openapi/spec/tree/v0.22.9" target="_blank">v0.22.9</a></li>
+<li>github.com/go-openapi/strfmt: <a href="https://github.com/go-openapi/strfmt/tree/v0.27.0" target="_blank">v0.27.0</a></li>
+<li>github.com/go-openapi/swag/pools: <a href="https://github.com/go-openapi/swag/tree/pools/v0.29.1" target="_blank">v0.29.1</a></li>
+<li>github.com/go-openapi/validate: <a href="https://github.com/go-openapi/validate/tree/v0.26.1" target="_blank">v0.26.1</a></li>
+<li>github.com/google/go-github/v92: <a href="https://github.com/google/go-github/tree/v92.0.0" target="_blank">v92.0.0</a></li>
+<li>github.com/google/s2a-go: <a href="https://github.com/google/s2a-go/tree/v0.1.9" target="_blank">v0.1.9</a></li>
+<li>github.com/googleapis/enterprise-certificate-proxy: <a href="https://github.com/googleapis/enterprise-certificate-proxy/tree/v0.3.11" target="_blank">v0.3.11</a></li>
+<li>github.com/googleapis/gax-go/v2: <a href="https://github.com/googleapis/gax-go/tree/v2.17.0" target="_blank">v2.17.0</a></li>
+<li>github.com/oapi-codegen/runtime: <a href="https://github.com/oapi-codegen/runtime/tree/v1.6.0" target="_blank">v1.6.0</a></li>
+<li>github.com/oklog/ulid/v2: <a href="https://github.com/oklog/ulid/tree/v2.1.1" target="_blank">v2.1.1</a></li>
+<li>go.opentelemetry.io/otel/exporters/stdout/stdouttrace: v1.45.0</li>
+<li>go.opentelemetry.io/otel/log: v1.47.0</li>
+</ul>
+
+<h3 id="changed-1">Changed</h3>
+
+<ul>
+<li>cel.dev/expr: v0.25.1 → v0.25.2</li>
+<li>github.com/Azure/go-ansiterm: <a href="https://github.com/Azure/go-ansiterm/compare/306776e...faa5f7b" target="_blank">306776e → faa5f7b</a></li>
+<li>github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp: <a href="https://github.com/GoogleCloudPlatform/opentelemetry-operations-go/compare/detectors/gcp/v1.32.0...detectors/gcp/v1.33.0" target="_blank">v1.32.0 → v1.33.0</a></li>
+<li>github.com/coredns/corefile-migration: <a href="https://github.com/coredns/corefile-migration/compare/v1.0.35...v1.0.36" target="_blank">v1.0.35 → v1.0.36</a></li>
+<li>github.com/emicklei/go-restful/v3: <a href="https://github.com/emicklei/go-restful/compare/v3.13.0...v3.14.0" target="_blank">v3.13.0 → v3.14.0</a></li>
+<li>github.com/felixge/httpsnoop: <a href="https://github.com/felixge/httpsnoop/compare/v1.0.4...v1.1.0" target="_blank">v1.0.4 → v1.1.0</a></li>
+<li>github.com/fsnotify/fsnotify: <a href="https://github.com/fsnotify/fsnotify/compare/v1.9.0...v1.10.1" target="_blank">v1.9.0 → v1.10.1</a></li>
+<li>github.com/fxamacker/cbor/v2: <a href="https://github.com/fxamacker/cbor/compare/v2.9.1...v2.9.3" target="_blank">v2.9.1 → v2.9.3</a></li>
+<li>github.com/go-openapi/jsonpointer: <a href="https://github.com/go-openapi/jsonpointer/compare/v0.23.1...v1.0.0" target="_blank">v0.23.1 → v1.0.0</a></li>
+<li>github.com/go-openapi/jsonreference: <a href="https://github.com/go-openapi/jsonreference/compare/v0.21.5...v1.0.1" target="_blank">v0.21.5 → v1.0.1</a></li>
+<li>github.com/go-openapi/swag/cmdutils: <a href="https://github.com/go-openapi/swag/compare/cmdutils/v0.26.0...cmdutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/conv: <a href="https://github.com/go-openapi/swag/compare/conv/v0.26.0...conv/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/fileutils: <a href="https://github.com/go-openapi/swag/compare/fileutils/v0.26.0...fileutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/jsonutils/fixtures_test: <a href="https://github.com/go-openapi/swag/compare/jsonutils/fixtures_test/v0.26.0...jsonutils/fixtures_test/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/jsonutils: <a href="https://github.com/go-openapi/swag/compare/jsonutils/v0.26.0...jsonutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/loading: <a href="https://github.com/go-openapi/swag/compare/loading/v0.26.0...loading/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/mangling: <a href="https://github.com/go-openapi/swag/compare/mangling/v0.26.0...mangling/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/netutils: <a href="https://github.com/go-openapi/swag/compare/netutils/v0.26.0...netutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/stringutils: <a href="https://github.com/go-openapi/swag/compare/stringutils/v0.26.0...stringutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/typeutils: <a href="https://github.com/go-openapi/swag/compare/typeutils/v0.26.0...typeutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag/yamlutils: <a href="https://github.com/go-openapi/swag/compare/yamlutils/v0.26.0...yamlutils/v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/swag: <a href="https://github.com/go-openapi/swag/compare/v0.26.0...v0.29.1" target="_blank">v0.26.0 → v0.29.1</a></li>
+<li>github.com/go-openapi/testify/enable/yaml/v2: <a href="https://github.com/go-openapi/testify/compare/enable/yaml/v2/v2.4.2...enable/yaml/v2/v2.6.1" target="_blank">v2.4.2 → v2.6.1</a></li>
+<li>github.com/go-openapi/testify/v2: <a href="https://github.com/go-openapi/testify/compare/v2.4.2...v2.6.1" target="_blank">v2.4.2 → v2.6.1</a></li>
+<li>github.com/go-viper/mapstructure/v2: <a href="https://github.com/go-viper/mapstructure/compare/v2.4.0...v2.5.0" target="_blank">v2.4.0 → v2.5.0</a></li>
+<li>github.com/golang-jwt/jwt/v5: <a href="https://github.com/golang-jwt/jwt/compare/v5.3.0...v5.3.1" target="_blank">v5.3.0 → v5.3.1</a></li>
+<li>github.com/google/cel-go: <a href="https://github.com/google/cel-go/compare/v0.29.0...v0.30.0" target="_blank">v0.29.0 → v0.30.0</a></li>
+<li>github.com/google/gnostic-models: <a href="https://github.com/google/gnostic-models/compare/v0.7.0...v0.7.1" target="_blank">v0.7.0 → v0.7.1</a></li>
+<li>github.com/grpc-ecosystem/grpc-gateway/v2: <a href="https://github.com/grpc-ecosystem/grpc-gateway/compare/v2.28.0...v2.30.0" target="_blank">v2.28.0 → v2.30.0</a></li>
+<li>github.com/klauspost/compress: <a href="https://github.com/klauspost/compress/compare/v1.18.0...v1.19.1" target="_blank">v1.18.0 → v1.19.1</a></li>
+<li>github.com/moby/term: <a href="https://github.com/moby/term/compare/v0.5.0...v0.5.2" target="_blank">v0.5.0 → v0.5.2</a></li>
+<li>github.com/olekukonko/tablewriter: <a href="https://github.com/olekukonko/tablewriter/compare/v1.1.4...v1.1.5" target="_blank">v1.1.4 → v1.1.5</a></li>
+<li>github.com/onsi/ginkgo/v2: <a href="https://github.com/onsi/ginkgo/compare/v2.32.0...v2.34.0" target="_blank">v2.32.0 → v2.34.0</a></li>
+<li>github.com/onsi/gomega: <a href="https://github.com/onsi/gomega/compare/v1.42.1...v1.44.0" target="_blank">v1.42.1 → v1.44.0</a></li>
+<li>github.com/prometheus/client_golang: <a href="https://github.com/prometheus/client_golang/compare/v1.23.2...v1.24.1" target="_blank">v1.23.2 → v1.24.1</a></li>
+<li>github.com/prometheus/client_model: <a href="https://github.com/prometheus/client_model/compare/v0.6.2...v0.6.3" target="_blank">v0.6.2 → v0.6.3</a></li>
+<li>github.com/prometheus/common: <a href="https://github.com/prometheus/common/compare/v0.67.5...v0.70.1" target="_blank">v0.67.5 → v0.70.1</a></li>
+<li>github.com/prometheus/procfs: <a href="https://github.com/prometheus/procfs/compare/v0.20.1...v0.21.1" target="_blank">v0.20.1 → v0.21.1</a></li>
+<li>github.com/sirupsen/logrus: <a href="https://github.com/sirupsen/logrus/compare/v1.9.3...v1.9.4" target="_blank">v1.9.3 → v1.9.4</a></li>
+<li>github.com/spf13/pflag: <a href="https://github.com/spf13/pflag/compare/v1.0.10...v1.1.0" target="_blank">v1.0.10 → v1.1.0</a></li>
+<li>github.com/spiffe/go-spiffe/v2: <a href="https://github.com/spiffe/go-spiffe/compare/v2.6.0...v2.7.0" target="_blank">v2.6.0 → v2.7.0</a></li>
+<li>github.com/stretchr/objx: <a href="https://github.com/stretchr/objx/compare/v0.5.2...v0.5.3" target="_blank">v0.5.2 → v0.5.3</a></li>
+<li>github.com/stretchr/testify: <a href="https://github.com/stretchr/testify/compare/v1.11.1...v1.12.1" target="_blank">v1.11.1 → v1.12.1</a></li>
+<li>github.com/vmware-tanzu/vm-operator/api: <a href="https://github.com/vmware-tanzu/vm-operator/compare/46d6f2c...ca004a7" target="_blank">46d6f2c → ca004a7</a></li>
+<li>github.com/vmware-tanzu/vm-operator/external/ncp: <a href="https://github.com/vmware-tanzu/vm-operator/compare/external/ncp/46d6f2c...external/ncp/ca004a7" target="_blank">46d6f2c → ca004a7</a></li>
+<li>github.com/vmware-tanzu/vm-operator/external/tanzu-topology: <a href="https://github.com/vmware-tanzu/vm-operator/compare/external/tanzu-topology/46d6f2c...external/tanzu-topology/ca004a7" target="_blank">46d6f2c → ca004a7</a></li>
+<li>github.com/vmware/govmomi: <a href="https://github.com/vmware/govmomi/compare/v0.55.1...v0.56.2" target="_blank">v0.55.1 → v0.56.2</a></li>
+<li>go.etcd.io/bbolt: v1.4.3 → v1.5.0</li>
+<li>go.etcd.io/etcd/api/v3: v3.6.14 → v3.7.4</li>
+<li>go.etcd.io/etcd/client/pkg/v3: v3.6.14 → v3.7.4</li>
+<li>go.etcd.io/etcd/client/v3: v3.6.14 → v3.7.4</li>
+<li>go.etcd.io/etcd/pkg/v3: v3.6.8 → v3.7.0</li>
+<li>go.etcd.io/etcd/server/v3: v3.6.8 → v3.7.0</li>
+<li>go.etcd.io/raft/v3: v3.6.0 → v3.7.0</li>
+<li>go.opentelemetry.io/contrib/detectors/gcp: v1.43.0 → v1.44.0</li>
+<li>go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc: v0.65.0 → v0.70.0</li>
+<li>go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp: v0.65.0 → v0.70.0</li>
+<li>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/exporters/otlp/otlptrace: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/metric: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/sdk/metric: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/sdk: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel/trace: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/otel: v1.43.0 → v1.47.0</li>
+<li>go.opentelemetry.io/proto/otlp: v1.10.0 → v1.11.0</li>
+<li>go.yaml.in/yaml/v3: v3.0.4 → v3.0.5</li>
+<li>golang.org/x/crypto: v0.54.0 → v0.59.0</li>
+<li>golang.org/x/exp: 944ab1f → 746e56f</li>
+<li>golang.org/x/mod: v0.38.0 → v0.43.0</li>
+<li>golang.org/x/net: v0.57.0 → v0.63.0</li>
+<li>golang.org/x/oauth2: v0.36.0 → v0.38.0</li>
+<li>golang.org/x/sync: v0.22.0 → v0.25.0</li>
+<li>golang.org/x/sys: v0.47.0 → v0.50.0</li>
+<li>golang.org/x/telemetry: 49f421f → e77a431</li>
+<li>golang.org/x/term: v0.45.0 → v0.48.0</li>
+<li>golang.org/x/text: v0.40.0 → v0.44.0</li>
+<li>golang.org/x/time: v0.14.0 → v0.15.0</li>
+<li>golang.org/x/tools: v0.48.0 → v0.53.0</li>
+<li>google.golang.org/genproto/googleapis/api: afd174a → 8a89bd6</li>
+<li>google.golang.org/genproto/googleapis/rpc: afd174a → 8a89bd6</li>
+<li>google.golang.org/grpc: v1.82.1 → v1.83.2</li>
+<li>google.golang.org/protobuf: f2248ac → v1.36.12</li>
+<li>k8s.io/api: v0.36.3 → v0.37.3</li>
+<li>k8s.io/apiextensions-apiserver: v0.36.3 → v0.37.3</li>
+<li>k8s.io/apimachinery: v0.36.3 → v0.37.3</li>
+<li>k8s.io/apiserver: v0.36.3 → v0.37.3</li>
+<li>k8s.io/client-go: v0.36.3 → v0.37.3</li>
+<li>k8s.io/cluster-bootstrap: v0.36.3 → v0.37.3</li>
+<li>k8s.io/code-generator: v0.36.3 → v0.37.3</li>
+<li>k8s.io/component-base: v0.36.3 → v0.37.3</li>
+<li>k8s.io/gengo/v2: ec3ebc5 → 25e2208</li>
+<li>k8s.io/kms: v0.36.3 → v0.37.3</li>
+<li>k8s.io/kube-openapi: 43fb72c → be32def</li>
+<li>k8s.io/streaming: v0.36.3 → v0.37.3</li>
+<li>k8s.io/utils: b8788ab → cf1189d</li>
+<li>sigs.k8s.io/apiserver-network-proxy/konnectivity-client: v0.34.0 → v0.36.0</li>
+<li>sigs.k8s.io/cluster-api/api: v1.14.1 → v1.15.0-rc.1</li>
+<li>sigs.k8s.io/cluster-api: v1.14.1 → v1.15.0-rc.1</li>
+<li>sigs.k8s.io/controller-runtime: v0.24.1 → v0.25.3</li>
+</ul>
+
+<h3 id="removed-1">Removed</h3>
+
+<ul>
+<li>github.com/antihax/optional: <a href="https://github.com/antihax/optional/tree/v1.0.0" target="_blank">v1.0.0</a></li>
+<li>github.com/go-openapi/swag/jsonname: <a href="https://github.com/go-openapi/swag/tree/jsonname/v0.26.0" target="_blank">v0.26.0</a></li>
+<li>github.com/google/go-github/v82: <a href="https://github.com/google/go-github/tree/v82.0.0" target="_blank">v82.0.0</a></li>
+<li>github.com/matttproud/golang_protobuf_extensions: <a href="https://github.com/matttproud/golang_protobuf_extensions/tree/v1.0.1" target="_blank">v1.0.1</a></li>
+<li>github.com/stoewer/go-strcase: <a href="https://github.com/stoewer/go-strcase/tree/v1.3.0" target="_blank">v1.3.0</a></li>
+<li>gopkg.in/fsnotify.v1: v1.4.7</li>
+</ul>
+
+<p></details>
+<br/>
+<em>Thanks to all our contributors!</em> 😊</p>
+<br><h2>cri-o/cri-o</h2> <h3>Release notes for v1.37.5</h3><h4>2026-12-02</h4><h1 id="cri-o-v1-37-5">CRI-O v1.37.5</h1>
+
+<p>The release notes have been generated for the commit range
+<a href="https://github.com/cri-o/cri-o/compare/v1.37.4...v1.37.5" target="_blank">v1.37.4&hellip;v1.37.5</a> on Wed, 02 Dec 2026 00:27:41 UTC.</p>
+
+<h2 id="downloads">Downloads</h2>
+
+<h3 id="release-bundles">Release Bundles</h3>
+
+<p>Download one of our static release bundles via our Google Cloud Bucket.
+Each bundle includes a SHA-256 checksum, a <a href="https://github.com/sigstore/cosign" target="_blank">cosign</a> signature (<code>.bundle</code>), and a <a href="https://spdx.org" target="_blank">SPDX 3</a> bill of materials (<code>.spdx.json</code>) with its own signature:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.37.5.tar.gz" target="_blank">cri-o.amd64.v1.37.5.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.37.5.tar.gz.sha256sum" target="_blank">cri-o.amd64.v1.37.5.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.37.5.tar.gz.bundle" target="_blank">cri-o.amd64.v1.37.5.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.37.5.tar.gz.spdx.json" target="_blank">cri-o.amd64.v1.37.5.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.37.5.tar.gz.spdx.json.bundle" target="_blank">cri-o.amd64.v1.37.5.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.37.5.tar.gz" target="_blank">cri-o.arm64.v1.37.5.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.37.5.tar.gz.sha256sum" target="_blank">cri-o.arm64.v1.37.5.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.37.5.tar.gz.bundle" target="_blank">cri-o.arm64.v1.37.5.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.37.5.tar.gz.spdx.json" target="_blank">cri-o.arm64.v1.37.5.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.37.5.tar.gz.spdx.json.bundle" target="_blank">cri-o.arm64.v1.37.5.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.37.5.tar.gz" target="_blank">cri-o.ppc64le.v1.37.5.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.37.5.tar.gz.sha256sum" target="_blank">cri-o.ppc64le.v1.37.5.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.37.5.tar.gz.bundle" target="_blank">cri-o.ppc64le.v1.37.5.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.37.5.tar.gz.spdx.json" target="_blank">cri-o.ppc64le.v1.37.5.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.37.5.tar.gz.spdx.json.bundle" target="_blank">cri-o.ppc64le.v1.37.5.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.37.5.tar.gz" target="_blank">cri-o.s390x.v1.37.5.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.37.5.tar.gz.sha256sum" target="_blank">cri-o.s390x.v1.37.5.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.37.5.tar.gz.bundle" target="_blank">cri-o.s390x.v1.37.5.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.37.5.tar.gz.spdx.json" target="_blank">cri-o.s390x.v1.37.5.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.37.5.tar.gz.spdx.json.bundle" target="_blank">cri-o.s390x.v1.37.5.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+</ul>
+
+<h3 id="supply-chain-artifacts">Supply Chain Artifacts</h3>
+
+<p>The <a href="https://openvex.dev" target="_blank">OpenVEX</a> vulnerability report:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.37.5.openvex.json" target="_blank">cri-o.v1.37.5.openvex.json</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.37.5.openvex.json.bundle" target="_blank">cri-o.v1.37.5.openvex.json.bundle</a></li>
+</ul></li>
+</ul>
+
+<p>The <a href="https://slsa.dev" target="_blank">SLSA</a> provenance attestation:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.37.5.provenance.json" target="_blank">cri-o.v1.37.5.provenance.json</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.37.5.provenance.json.bundle" target="_blank">cri-o.v1.37.5.provenance.json.bundle</a></li>
+</ul></li>
+</ul>
+
+<h3 id="oci-distribution">OCI Distribution</h3>
+
+<p>All release artifacts are also available as signed <a href="https://github.com/opencontainers/image-spec/blob/main/manifest.md" target="_blank">OCI artifacts</a> at <code>ghcr.io/cri-o/bundle:v1.37.5</code>.</p>
+
+<h3 id="verification">Verification</h3>
+
+<p>To verify the artifact signatures via <a href="https://github.com/sigstore/cosign" target="_blank">cosign</a>, run:</p>
+
+<pre><code class="language-console">&gt; export COSIGN_EXPERIMENTAL=1
+&gt; cosign verify-blob cri-o.amd64.v1.37.5.tar.gz \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.amd64.v1.37.5.tar.gz.bundle
+</code></pre>
+
+<p>To verify the bill of materials (SBOM) in <a href="https://spdx.org" target="_blank">SPDX</a> format using the <a href="https://sigs.k8s.io/bom" target="_blank">bom</a> tool (v0.8.0 or later), run:</p>
+
+<pre><code class="language-console">&gt; tar xfz cri-o.amd64.v1.37.5.tar.gz
+&gt; bom validate -e cri-o.amd64.v1.37.5.tar.gz.spdx.json -d cri-o
+</code></pre>
+
+<p>To verify the <a href="https://openvex.dev" target="_blank">OpenVEX</a> vulnerability report, run:</p>
+
+<pre><code class="language-console">&gt; cosign verify-blob cri-o.v1.37.5.openvex.json \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.v1.37.5.openvex.json.bundle
+</code></pre>
+
+<p>To verify the <a href="https://slsa.dev" target="_blank">SLSA</a> provenance attestation, run:</p>
+
+<pre><code class="language-console">&gt; cosign verify-blob cri-o.v1.37.5.provenance.json \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.v1.37.5.provenance.json.bundle
+</code></pre>
+
+<h2 id="changelog-since-v1-37-4">Changelog since v1.37.4</h2>
+
+<h2 id="dependencies">Dependencies</h2>
+
+<h3 id="added">Added</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="changed">Changed</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="removed">Removed</h3>
+
+<p><em>Nothing has changed.</em></p>
+<br><h3>Release notes for v1.36.10</h3><h4>2026-12-02</h4><ul>
+<li><a href="#cri-o-v13610">CRI-O v1.36.10</a>
+
+<ul>
+<li><a href="#downloads">Downloads</a></li>
+<li><a href="#changelog-since-v1369">Changelog since v1.36.9</a></li>
+<li><a href="#dependencies">Dependencies</a>
+
+<ul>
+<li><a href="#added">Added</a></li>
+<li><a href="#changed">Changed</a></li>
+<li><a href="#removed">Removed</a></li>
+</ul></li>
+</ul></li>
+</ul>
+
+<h1 id="cri-o-v1-36-10">CRI-O v1.36.10</h1>
+
+<p>The release notes have been generated for the commit range
+<a href="https://github.com/cri-o/cri-o/compare/v1.36.9...v1.36.10" target="_blank">v1.36.9&hellip;v1.36.10</a> on Wed, 02 Dec 2026 00:27:43 UTC.</p>
+
+<h2 id="downloads">Downloads</h2>
+
+<p>Download one of our static release bundles via our Google Cloud Bucket:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.36.10.tar.gz" target="_blank">cri-o.amd64.v1.36.10.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.36.10.tar.gz.sha256sum" target="_blank">cri-o.amd64.v1.36.10.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.36.10.tar.gz.bundle" target="_blank">cri-o.amd64.v1.36.10.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.36.10.tar.gz.spdx.json" target="_blank">cri-o.amd64.v1.36.10.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.36.10.tar.gz.spdx.json.bundle" target="_blank">cri-o.amd64.v1.36.10.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.36.10.tar.gz" target="_blank">cri-o.arm64.v1.36.10.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.36.10.tar.gz.sha256sum" target="_blank">cri-o.arm64.v1.36.10.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.36.10.tar.gz.bundle" target="_blank">cri-o.arm64.v1.36.10.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.36.10.tar.gz.spdx.json" target="_blank">cri-o.arm64.v1.36.10.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.36.10.tar.gz.spdx.json.bundle" target="_blank">cri-o.arm64.v1.36.10.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.36.10.tar.gz" target="_blank">cri-o.ppc64le.v1.36.10.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.36.10.tar.gz.sha256sum" target="_blank">cri-o.ppc64le.v1.36.10.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.36.10.tar.gz.bundle" target="_blank">cri-o.ppc64le.v1.36.10.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.36.10.tar.gz.spdx.json" target="_blank">cri-o.ppc64le.v1.36.10.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.36.10.tar.gz.spdx.json.bundle" target="_blank">cri-o.ppc64le.v1.36.10.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.36.10.tar.gz" target="_blank">cri-o.s390x.v1.36.10.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.36.10.tar.gz.sha256sum" target="_blank">cri-o.s390x.v1.36.10.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.36.10.tar.gz.bundle" target="_blank">cri-o.s390x.v1.36.10.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.36.10.tar.gz.spdx.json" target="_blank">cri-o.s390x.v1.36.10.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.36.10.tar.gz.spdx.json.bundle" target="_blank">cri-o.s390x.v1.36.10.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+</ul>
+
+<p>The <a href="https://openvex.dev" target="_blank">OpenVEX</a> report for this release is available at:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.36.10.openvex.json" target="_blank">cri-o.v1.36.10.openvex.json</a></li>
+</ul>
+
+<p>The <a href="https://slsa.dev" target="_blank">SLSA</a> provenance attestation for this release is available at:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.36.10.provenance.json" target="_blank">cri-o.v1.36.10.provenance.json</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.v1.36.10.provenance.json.bundle" target="_blank">cri-o.v1.36.10.provenance.json.bundle</a></li>
+</ul></li>
+</ul>
+
+<p>All release artifacts (bundles, SBOMs, VEX, and provenance) are also available as signed <a href="https://github.com/opencontainers/image-spec/blob/main/manifest.md" target="_blank">OCI artifacts</a> at <code>ghcr.io/cri-o/bundle:v1.36.10</code>.</p>
+
+<p>To verify the artifact signatures via <a href="https://github.com/sigstore/cosign" target="_blank">cosign</a>, run:</p>
+
+<pre><code class="language-console">&gt; export COSIGN_EXPERIMENTAL=1
+&gt; cosign verify-blob cri-o.amd64.v1.36.10.tar.gz \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.amd64.v1.36.10.tar.gz.bundle
+</code></pre>
+
+<p>To verify the bill of materials (SBOM) in <a href="https://spdx.org" target="_blank">SPDX</a> format using the <a href="https://sigs.k8s.io/bom" target="_blank">bom</a> tool (v0.8.0 or later), run:</p>
+
+<pre><code class="language-console">&gt; tar xfz cri-o.amd64.v1.36.10.tar.gz
+&gt; bom validate -e cri-o.amd64.v1.36.10.tar.gz.spdx.json -d cri-o
+</code></pre>
+
+<p>To verify the <a href="https://openvex.dev" target="_blank">OpenVEX</a> vulnerability report, run:</p>
+
+<pre><code class="language-console">&gt; cosign verify-blob cri-o.v1.36.10.openvex.json \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.v1.36.10.openvex.json.bundle
+</code></pre>
+
+<p>To verify the <a href="https://slsa.dev" target="_blank">SLSA</a> provenance attestation, run:</p>
+
+<pre><code class="language-console">&gt; cosign verify-blob cri-o.v1.36.10.provenance.json \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.v1.36.10.provenance.json.bundle
+</code></pre>
+
+<h2 id="changelog-since-v1-36-9">Changelog since v1.36.9</h2>
+
+<h2 id="dependencies">Dependencies</h2>
+
+<h3 id="added">Added</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="changed">Changed</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="removed">Removed</h3>
+
+<p><em>Nothing has changed.</em></p>
+<br><h3>Release notes for v1.35.13</h3><h4>2026-12-02</h4><ul>
+<li><a href="#cri-o-v13513">CRI-O v1.35.13</a>
+
+<ul>
+<li><a href="#downloads">Downloads</a></li>
+<li><a href="#changelog-since-v13512">Changelog since v1.35.12</a></li>
+<li><a href="#dependencies">Dependencies</a>
+
+<ul>
+<li><a href="#added">Added</a></li>
+<li><a href="#changed">Changed</a></li>
+<li><a href="#removed">Removed</a></li>
+</ul></li>
+</ul></li>
+</ul>
+
+<h1 id="cri-o-v1-35-13">CRI-O v1.35.13</h1>
+
+<p>The release notes have been generated for the commit range
+<a href="https://github.com/cri-o/cri-o/compare/v1.35.12...v1.35.13" target="_blank">v1.35.12&hellip;v1.35.13</a> on Wed, 02 Dec 2026 00:27:42 UTC.</p>
+
+<h2 id="downloads">Downloads</h2>
+
+<p>Download one of our static release bundles via our Google Cloud Bucket:</p>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.35.13.tar.gz" target="_blank">cri-o.amd64.v1.35.13.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.35.13.tar.gz.sha256sum" target="_blank">cri-o.amd64.v1.35.13.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.35.13.tar.gz.bundle" target="_blank">cri-o.amd64.v1.35.13.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.35.13.tar.gz.spdx.json" target="_blank">cri-o.amd64.v1.35.13.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.amd64.v1.35.13.tar.gz.spdx.json.bundle" target="_blank">cri-o.amd64.v1.35.13.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.35.13.tar.gz" target="_blank">cri-o.arm64.v1.35.13.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.35.13.tar.gz.sha256sum" target="_blank">cri-o.arm64.v1.35.13.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.35.13.tar.gz.bundle" target="_blank">cri-o.arm64.v1.35.13.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.35.13.tar.gz.spdx.json" target="_blank">cri-o.arm64.v1.35.13.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.arm64.v1.35.13.tar.gz.spdx.json.bundle" target="_blank">cri-o.arm64.v1.35.13.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.35.13.tar.gz" target="_blank">cri-o.ppc64le.v1.35.13.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.35.13.tar.gz.sha256sum" target="_blank">cri-o.ppc64le.v1.35.13.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.35.13.tar.gz.bundle" target="_blank">cri-o.ppc64le.v1.35.13.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.35.13.tar.gz.spdx.json" target="_blank">cri-o.ppc64le.v1.35.13.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.ppc64le.v1.35.13.tar.gz.spdx.json.bundle" target="_blank">cri-o.ppc64le.v1.35.13.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.35.13.tar.gz" target="_blank">cri-o.s390x.v1.35.13.tar.gz</a>
+
+<ul>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.35.13.tar.gz.sha256sum" target="_blank">cri-o.s390x.v1.35.13.tar.gz.sha256sum</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.35.13.tar.gz.bundle" target="_blank">cri-o.s390x.v1.35.13.tar.gz.bundle</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.35.13.tar.gz.spdx.json" target="_blank">cri-o.s390x.v1.35.13.tar.gz.spdx.json</a></li>
+<li><a href="https://storage.googleapis.com/cri-o/artifacts/cri-o.s390x.v1.35.13.tar.gz.spdx.json.bundle" target="_blank">cri-o.s390x.v1.35.13.tar.gz.spdx.json.bundle</a></li>
+</ul></li>
+</ul>
+
+<p>To verify the artifact signatures via <a href="https://github.com/sigstore/cosign" target="_blank">cosign</a>, run:</p>
+
+<pre><code class="language-console">&gt; export COSIGN_EXPERIMENTAL=1
+&gt; cosign verify-blob cri-o.amd64.v1.35.13.tar.gz \
+    --certificate-identity https://github.com/cri-o/packaging/.github/workflows/obs.yml@refs/heads/main \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-github-workflow-repository cri-o/packaging \
+    --certificate-github-workflow-ref refs/heads/main \
+    --bundle cri-o.amd64.v1.35.13.tar.gz.bundle
+</code></pre>
+
+<p>To verify the bill of materials (SBOM) in <a href="https://spdx.org" target="_blank">SPDX</a> format using the <a href="https://sigs.k8s.io/bom" target="_blank">bom</a> tool (v0.8.0 or later), run:</p>
+
+<pre><code class="language-console">&gt; tar xfz cri-o.amd64.v1.35.13.tar.gz
+&gt; bom validate -e cri-o.amd64.v1.35.13.tar.gz.spdx.json -d cri-o
+</code></pre>
+
+<h2 id="changelog-since-v1-35-12">Changelog since v1.35.12</h2>
+
+<h2 id="dependencies">Dependencies</h2>
+
+<h3 id="added">Added</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="changed">Changed</h3>
+
+<p><em>Nothing has changed.</em></p>
+
+<h3 id="removed">Removed</h3>
+
+<p><em>Nothing has changed.</em></p>
+<br><h2>containerd/containerd</h2> <h3>Release notes for containerd 2.4.3</h3><h4>2026-12-03</h4><p>Welcome to the v2.4.3 release of containerd!</p>
+
+<p>The third patch release for containerd 2.4 contains various fixes
+and updates.</p>
+
+<h3 id="highlights">Highlights</h3>
+
+<h4 id="container-runtime-interface-cri">Container Runtime Interface (CRI)</h4>
+
+<ul>
+<li>Fix image pulls being cancelled for no progress while layers are being unpacked (<a href="https://github.com/containerd/containerd/pull/14618" target="_blank">#14618</a>)</li>
+</ul>
+
+<h4 id="image-distribution">Image Distribution</h4>
+
+<ul>
+<li>Fix image pulls attempting registry hosts configured without pull capability (<a href="https://github.com/containerd/containerd/pull/14660" target="_blank">#14660</a>)</li>
+<li>Fix image push hanging indefinitely when registry authorization fails (<a href="https://github.com/containerd/containerd/pull/14448" target="_blank">#14448</a>)</li>
+</ul>
+
+<h4 id="image-storage">Image Storage</h4>
+
+<ul>
+<li>Fix regression where content copy rejected &ldquo;-1&rdquo; as an unknown size (<a href="https://github.com/containerd/containerd/pull/14435" target="_blank">#14435</a>)</li>
+</ul>
+
+<h4 id="runtime">Runtime</h4>
+
+<ul>
+<li>Apply hardening to deny AF_ALG and AF_VSOCK sockets in the default AppArmor profile (<a href="https://github.com/containerd/containerd/pull/14679" target="_blank">#14679</a>)</li>
+<li>Fix default AppArmor profile denying signals and ptrace between processes of the same container when profiles are stacked (<a href="https://github.com/containerd/containerd/pull/14591" target="_blank">#14591</a>)</li>
+<li>Fix task state queries timing out while a runc shim is deleting a process (<a href="https://github.com/containerd/containerd/pull/14484" target="_blank">#14484</a>)</li>
+<li>Fix tasks being omitted from task list and get when the shim State call times out (<a href="https://github.com/containerd/containerd/pull/14489" target="_blank">#14489</a>)</li>
+</ul>
+
+<h4 id="snapshotters">Snapshotters</h4>
+
+<ul>
+<li>Fix overlay directory removal and rename failures in rootless mode with tmpfs root on Linux 6.6+ (<a href="https://github.com/containerd/containerd/pull/14613" target="_blank">#14613</a>)</li>
+</ul>
+
+<p>Please try out the release binaries and report any issues at
+<a href="https://github.com/containerd/containerd/issues" target="_blank">https://github.com/containerd/containerd/issues</a>.</p>
+
+<h3 id="contributors">Contributors</h3>
+
+<ul>
+<li>Maksym Pavlenko</li>
+<li>Sebastiaan van Stijn</li>
+<li>Samuel Karp</li>
+<li>Mike Brown</li>
+<li>Phil Estes</li>
+<li>Akihiro Suda</li>
+<li>Antonio Ojea</li>
+<li>Paweł Gronowski</li>
+<li>Sebastien Tardif</li>
+<li>Tariq Ibrahim</li>
+<li>Wei Fu</li>
+<li>Davanum Srinivas</li>
+<li>Derek McGowan</li>
+<li>Eric Curtin</li>
+<li>Ivan Hell</li>
+<li>Md Tahsin Rahman</li>
+<li>Michael Zappa</li>
+<li>Mykhaylo Sul</li>
+<li>Srinivas Chippagiri</li>
+<li>Tõnis Tiigi</li>
+<li>jony montana</li>
+<li>panadaWall</li>
+<li>psamuelvijay</li>
+</ul>
+
+<h3 id="changes">Changes</h3>
+
+<details><summary>78 commits</summary>
+<p>
+
+* Prepare release notes for v2.4.3 ([#14648](https://github.com/containerd/containerd/pull/14648))
+  * [`5f0ebb410`](https://github.com/containerd/containerd/commit/5f0ebb41091ea070e643607d4040e2df0901e90a) Prepare release notes for v2.4.3
+* runtime/v2: re-resolve stale shim binary path on load ([#14683](https://github.com/containerd/containerd/pull/14683))
+  * [`578e217e5`](https://github.com/containerd/containerd/commit/578e217e53ce7c11e945b4d1a14f4ec010f04f94) runtime/v2: re-resolve stale shim binary path on load
+* docker: fetch only from hosts with pull capability (backport of f50f9… ([#14660](https://github.com/containerd/containerd/pull/14660))
+  * [`4c853b58a`](https://github.com/containerd/containerd/commit/4c853b58ae180478af595483e28865a52c07086e) docker: fetch only from hosts with pull capability
+* contrib/apparmor: deny AF_ALG and AF_VSOCK sockets (backport of 29f1191f5, 5e1373098) ([#14679](https://github.com/containerd/containerd/pull/14679))
+  * [`72bf9e179`](https://github.com/containerd/containerd/commit/72bf9e1798766a3ba5bfae6e813e5ebd567e9c6e) contrib/apparmor: Deny AF_VSOCK sockets in default container profile
+  * [`ed5a2c407`](https://github.com/containerd/containerd/commit/ed5a2c407deaea42fb4340fe829977b8740927c0) contrib/apparmor: Deny AF_ALG sockets in default container profile
+* vendor: github.com/go-jose/go-jose/v4 v4.1.7 (security) ([#14653](https://github.com/containerd/containerd/pull/14653))
+  * [`970e732c4`](https://github.com/containerd/containerd/commit/970e732c42cbe40b9d2a82c6f240fb91c2c42c09) vendor: github.com/go-jose/go-jose/v4 v4.1.7 (security)
+  * [`a1a5e05a5`](https://github.com/containerd/containerd/commit/a1a5e05a51cae31165ea94257e22127612b247c3) vendor: github.com/go-jose/go-jose/v4 v4.1.6 (security)
+* go.mod: github.com/moby/sys/user v0.5.1 ([#14652](https://github.com/containerd/containerd/pull/14652))
+  * [`c033063ad`](https://github.com/containerd/containerd/commit/c033063ad2cd764b609dc8cf312b8d72ee844cec) go.mod: github.com/moby/sys/user v0.5.1
+* go.mod: go.opentelemetry.io/otel v1.47.0 ([#14644](https://github.com/containerd/containerd/pull/14644))
+  * [`d6b1d7653`](https://github.com/containerd/containerd/commit/d6b1d76535f0f0f188277e05793c43fcb4b0aa6e) go.mod: go.opentelemetry.io/otel v1.47.0
+* cri: Fix image pull progress timeout during unpack ([#14618](https://github.com/containerd/containerd/pull/14618))
+  * [`7d02c0d6b`](https://github.com/containerd/containerd/commit/7d02c0d6b573376affd1738b27df7693eaddb4cc) cri: Fix image pull progress timeout during unpack
+* overlay: use userxattr on tmpfs when it supports user xattrs ([#14613](https://github.com/containerd/containerd/pull/14613))
+  * [`04aa7c14a`](https://github.com/containerd/containerd/commit/04aa7c14afdebde39bf8cf8014cea9c876c72802) overlay: use userxattr on tmpfs when it supports user xattrs
+* core/unpack: ignore child mounts when detecting staged layers ([#14594](https://github.com/containerd/containerd/pull/14594))
+  * [`bf8ebd33b`](https://github.com/containerd/containerd/commit/bf8ebd33b88926605865ff9036b80f992389e642) core/unpack: ignore child mounts when detecting staged layers
+* CI: install kernel-module-extra from image's point release ([#14596](https://github.com/containerd/containerd/pull/14596))
+  * [`72f6b0586`](https://github.com/containerd/containerd/commit/72f6b0586f4c0885682f22cc69430e1a2bd32c9a) script/vm: install kernel-modules-extra from the image's point release
+* go.mod: keep patch version at lowest possible ([#14376](https://github.com/containerd/containerd/pull/14376))
+  * [`1bcec1c10`](https://github.com/containerd/containerd/commit/1bcec1c10fbbd958d2ffb37ebf93c4541a0b7d70) go.mod: keep patch version at lowest possible
+* apparmor: allow signals and ptrace for stacked profile peers ([#14591](https://github.com/containerd/containerd/pull/14591))
+  * [`7b7e53d0c`](https://github.com/containerd/containerd/commit/7b7e53d0c8887963a208c9b8f16804753565ba16) apparmor: allow signals and ptrace for unconfined stacked peers
+* Update NRI to latest (0.12.5) ([#14477](https://github.com/containerd/containerd/pull/14477))
+  * [`a70cfce47`](https://github.com/containerd/containerd/commit/a70cfce4732260f51de68240691cc51fdbfada54) update nri to latest
+* Update to go1.27.4 and go1.26.11 ([#14544](https://github.com/containerd/containerd/pull/14544))
+  * [`c046af2d6`](https://github.com/containerd/containerd/commit/c046af2d632992250fbaece3ddf6992a63598261) Update to go1.27.4 and go1.26.11
+* update runc binary to v1.5.3 (security) ([#14564](https://github.com/containerd/containerd/pull/14564))
+  * [`37edccf00`](https://github.com/containerd/containerd/commit/37edccf00de4e25991de49c8ac8c02fd66b1aec4) update runc binary to v1.5.3
+* sandbox: convert shim metrics errors to native errors ([#14556](https://github.com/containerd/containerd/pull/14556))
+  * [`67f33a61f`](https://github.com/containerd/containerd/commit/67f33a61f093c8a906e9c256fa1e6b0a1e718565) sandbox: convert shim metrics errors to native errors
+* remotes/docker: close request body when authorization fails ([#14448](https://github.com/containerd/containerd/pull/14448))
+  * [`b749b54c5`](https://github.com/containerd/containerd/commit/b749b54c58ac086032f154c1d82665386cc5abbf) remotes/docker: close request body when authorization fails
+* runc-shim: don't block State on in-flight Delete ([#14484](https://github.com/containerd/containerd/pull/14484))
+  * [`1130a1f4c`](https://github.com/containerd/containerd/commit/1130a1f4c6ad94983d685603e2d1bbf9e3c72c57) runc-shim: don't block State on in-flight Delete
+* Revert "fix: propagate `context deadline exceeded` error properly" ([#14489](https://github.com/containerd/containerd/pull/14489))
+  * [`172735153`](https://github.com/containerd/containerd/commit/172735153edce22b47e26675500232d59cdef24f) Revert "fix: propagate `context deadline exceeded` error properly"
+* vendor: google.golang.org/grpc v1.85.0 ([#14474](https://github.com/containerd/containerd/pull/14474))
+  * [`0191ec46d`](https://github.com/containerd/containerd/commit/0191ec46dc34d50e7135f1b71fe6e537b3aed8df) vendor: google.golang.org/grpc v1.85.0
+* build(deps): bump github.com/klauspost/compress to 1.20.3 ([#14471](https://github.com/containerd/containerd/pull/14471))
+  * [`72453b868`](https://github.com/containerd/containerd/commit/72453b868c862ed689da55dc92f4626bc605abf5) build(deps): bump github.com/klauspost/compress from 1.20.1 to 1.20.3
+  * [`fb7714f2f`](https://github.com/containerd/containerd/commit/fb7714f2f8d2405cf21885f77d063349666c4ac9) vendor: github.com/klauspost/compress v1.20.1
+* script/setup/install-runc: build runc statically ([#14465](https://github.com/containerd/containerd/pull/14465))
+  * [`4d1132afb`](https://github.com/containerd/containerd/commit/4d1132afb4c4f80b54e3a8beeeb02666defc6d4a) script/setup/install-runc: build runc statically
+* Drop upgrade tests from 1.7, add 2.3 ([#14456](https://github.com/containerd/containerd/pull/14456))
+  * [`f1caf8beb`](https://github.com/containerd/containerd/commit/f1caf8beb24bfc120be16684558ffb13c5aba031) integration: test upgrades from 2.3 and 2.4
+  * [`908426850`](https://github.com/containerd/containerd/commit/908426850e97fdfa29bbe5b54427cd44153d91f5) integration: drop upgrade tests from 1.7
+* update runhcs to v0.15.0 ([#14450](https://github.com/containerd/containerd/pull/14450))
+  * [`de7e85142`](https://github.com/containerd/containerd/commit/de7e851429e531fc47f139966f0740dd5cc7cee1) update runhcs to v0.15.0
+* Update to Go 1.27.3 / 1.26.10 ([#14440](https://github.com/containerd/containerd/pull/14440))
+  * [`7c96531cd`](https://github.com/containerd/containerd/commit/7c96531cdd7e4e2b323c7be9a9480495832c425b) Update to Go 1.27.3 / 1.26.10
+* core/content: Copy: restore support for "-1" as unknown size ([#14435](https://github.com/containerd/containerd/pull/14435))
+  * [`ab796e84d`](https://github.com/containerd/containerd/commit/ab796e84d8ffbe60e78028b892aa1d16fd74d4df) core/content: Copy: restore support for "-1" as unknown size
+  * [`e7d937989`](https://github.com/containerd/containerd/commit/e7d937989538f09cbb6d2fea6635daa2a237a370) ctr: push-object: check for negative content size
+  * [`0f79cf954`](https://github.com/containerd/containerd/commit/0f79cf9541c387d94117a80e782a7a33ea0a0777) remotes: PushHandler: reject negative descriptor sizes
+  * [`f36db2de5`](https://github.com/containerd/containerd/commit/f36db2de548d302f4cd27001a55850c1fc28ed88) core/content: WriteBlob: reject negative descriptor sizes
+  * [`296989cbb`](https://github.com/containerd/containerd/commit/296989cbb972a30fce54bbc8a045e66b80303798) content/testsuite: specify blob sizes in WriteBlob tests
+* cri: record pull progress on request events ([#14428](https://github.com/containerd/containerd/pull/14428))
+  * [`ebbaaccbd`](https://github.com/containerd/containerd/commit/ebbaaccbda9d15a0365c01c18ca21edf597e9c8f) cri: record pull progress on request events
+* fixes for runtime_platforms migration ([#14400](https://github.com/containerd/containerd/pull/14400))
+  * [`4485e55f7`](https://github.com/containerd/containerd/commit/4485e55f7457fcc93e554497243ac87ba23d3720) fixes or runtime_platforms migration
+* fixes nil config flakes for spec and runtimeoptions ([#14399](https://github.com/containerd/containerd/pull/14399))
+  * [`e2ba25eb4`](https://github.com/containerd/containerd/commit/e2ba25eb4811b1e48044934ff688dc933edbf330) fixes nil config flakes for spec and runtimeoptions
+* vendor: golang.org/x/net v0.60.0 (security) ([#14352](https://github.com/containerd/containerd/pull/14352))
+  * [`1350ed10d`](https://github.com/containerd/containerd/commit/1350ed10d68320f0f3e944b86b92c4dfdf4791a3) vendor: golang.org/x/net v0.60.0
+* workflows: pin runner to ubuntu-24.04 ([#14392](https://github.com/containerd/containerd/pull/14392))
+  * [`f2fb510cc`](https://github.com/containerd/containerd/commit/f2fb510cc283418030a0debab02c1885be0cee6b) workflows: pin runner to ubuntu-24.04
+* ci: retry limactl start on VM boot failure ([#14390](https://github.com/containerd/containerd/pull/14390))
+  * [`430f4ec11`](https://github.com/containerd/containerd/commit/430f4ec1188577d0b1a88fa45f17b6ab82cb5a49) ci: retry limactl start on VM boot failure
+* erofs: sync a layer before committing its snapshot ([#14366](https://github.com/containerd/containerd/pull/14366))
+  * [`b5a23bb55`](https://github.com/containerd/containerd/commit/b5a23bb553f069400562210ff179c5fdc389b9bf) erofs: add fsync_on_commit to sync a layer before its commit
+* script/vm: mask systemd-tmpfiles-clean.timer ([#14384](https://github.com/containerd/containerd/pull/14384))
+  * [`590358f84`](https://github.com/containerd/containerd/commit/590358f84879a4b76fcfa5c37b0279e2d51fcdac) script/vm: mask systemd-tmpfiles-clean.timer
+</p>
+</details>
+
+<h3 id="changes-from-containerd-nri">Changes from containerd/nri</h3>
+
+<details><summary>13 commits</summary>
+<p>
+
+* adaptation: do not relay requests to a plugin whose connection is closed ([containerd/nri#338](https://github.com/containerd/nri/pull/338))
+  * [`01c96c7`](https://github.com/containerd/nri/commit/01c96c7ec5619313b0ab6d030020e6e8d492ba42) adaptation: do not relay requests to a plugin whose connection is closed
+* multiplex: reject frames with oversized payload length ([containerd/nri#327](https://github.com/containerd/nri/pull/327))
+  * [`53f1929`](https://github.com/containerd/nri/commit/53f1929c07b9d3c5e9251f613db458959e44defa) multiplex: reject frames with oversized payload length
+* minor[version.go]: use ParseUint instead of ParseInt ([containerd/nri#334](https://github.com/containerd/nri/pull/334))
+  * [`49f3614`](https://github.com/containerd/nri/commit/49f3614486c8ff085e577d942a53366e81682859) minor[version.go]: use ParseUint instead of ParseInt
+* Failure policy ([containerd/nri#329](https://github.com/containerd/nri/pull/329))
+  * [`0a7f870`](https://github.com/containerd/nri/commit/0a7f870b35aa577b5316dff3a79209b81cf0f41b) adaptation: add tests for the failure scenarios raised in review
+  * [`9ba3d2d`](https://github.com/containerd/nri/commit/9ba3d2d77777d1d3504a508e887e1abea4e978fa) api: apply review wording suggestions to FailurePolicy
+  * [`e4785d7`](https://github.com/containerd/nri/commit/e4785d75da51f94bd2fb7bc0cf577c42d9f89d19) api,adaptation,stub: add a per-plugin failure policy
+  * [`2e15eef`](https://github.com/containerd/nri/commit/2e15eef7a318c4b144b50a7f790d19ab128b8768) adaptation: factor plugin request error handling into one helper
+* replace x/mod semver with local implementation ([containerd/nri#320](https://github.com/containerd/nri/pull/320))
+  * [`1365084`](https://github.com/containerd/nri/commit/13650841ee37d69868a3451cbac865c6a473c6b7) replace x/mod semver with local implementation
+</p>
+</details>
+
+<h3 id="dependency-changes">Dependency Changes</h3>
+
+<ul>
+<li><strong>github.com/containerd/nri</strong>                                                    v0.12.3 -&gt; v0.12.5</li>
+<li><strong>github.com/go-jose/go-jose/v4</strong>                                                v4.1.5 -&gt; v4.1.7</li>
+<li><strong>github.com/klauspost/compress</strong>                                                v1.20.0 -&gt; v1.20.3</li>
+<li><strong>github.com/moby/sys/user</strong>                                                     v0.4.1 -&gt; v0.5.1</li>
+<li><strong>go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc</strong>  v0.71.0 -&gt; v0.72.0</li>
+<li><strong>go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp</strong>                v0.71.0 -&gt; v0.72.0</li>
+<li><strong>go.opentelemetry.io/contrib/propagators/envcar</strong>                               v0.71.0 -&gt; v0.72.0</li>
+<li><strong>go.opentelemetry.io/otel</strong>                                                     v1.46.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/exporters/otlp/otlptrace</strong>                            v1.46.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc</strong>              v1.46.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp</strong>              v1.46.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/log</strong>                                                 v1.47.0 <strong><em>new</em></strong></li>
+<li><strong>go.opentelemetry.io/otel/metric</strong>                                              v1.46.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/sdk</strong>                                                 v1.46.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/trace</strong>                                               v1.46.0 -&gt; v1.47.0</li>
+<li><strong>golang.org/x/crypto</strong>                                                          v0.56.0 -&gt; v0.57.0</li>
+<li><strong>golang.org/x/net</strong>                                                             v0.58.0 -&gt; v0.60.0</li>
+<li><strong>golang.org/x/term</strong>                                                            v0.45.0 -&gt; v0.46.0</li>
+<li><strong>golang.org/x/text</strong>                                                            v0.41.0 -&gt; v0.42.0</li>
+<li><strong>google.golang.org/genproto/googleapis/api</strong>                                    da73d73af1c5 -&gt; 8a89bd6388cc</li>
+<li><strong>google.golang.org/genproto/googleapis/rpc</strong>                                    da73d73af1c5 -&gt; 8a89bd6388cc</li>
+<li><strong>google.golang.org/grpc</strong>                                                       v1.83.2 -&gt; v1.85.0</li>
+</ul>
+
+<p>Previous release can be found at <a href="https://github.com/containerd/containerd/releases/tag/v2.4.2" target="_blank">v2.4.2</a></p>
+
+<h3 id="which-file-should-i-download">Which file should I download?</h3>
+
+<ul>
+<li><code>containerd-&lt;VERSION&gt;-&lt;OS&gt;-&lt;ARCH&gt;.tar.gz</code>:         ✅Recommended. Dynamically linked with glibc 2.35 (Ubuntu 22.04).</li>
+<li><code>containerd-static-&lt;VERSION&gt;-&lt;OS&gt;-&lt;ARCH&gt;.tar.gz</code>:  Statically linked. Expected to be used on Linux distributions that do not use glibc &gt;= 2.35. Not position-independent.</li>
+</ul>
+
+<p>In addition to containerd, typically you will have to install <a href="https://github.com/opencontainers/runc/releases" target="_blank">runc</a>
+and <a href="https://github.com/containernetworking/plugins/releases" target="_blank">CNI plugins</a> from their official sites too.</p>
+
+<p>See also the <a href="https://github.com/containerd/containerd/blob/main/docs/getting-started.md" target="_blank">Getting Started</a> documentation.</p>
+<br><h3>Release notes for containerd 2.3.8</h3><h4>2026-12-03</h4><p>Welcome to the v2.3.8 release of containerd!</p>
+
+<p>The eighth patch release for containerd 2.3 contains various fixes
+and updates.</p>
+
+<h3 id="highlights">Highlights</h3>
+
+<h4 id="container-runtime-interface-cri">Container Runtime Interface (CRI)</h4>
+
+<ul>
+<li>Fix image pulls being cancelled for no progress while layers are being unpacked (<a href="https://github.com/containerd/containerd/pull/14619" target="_blank">#14619</a>)</li>
+</ul>
+
+<h4 id="image-distribution">Image Distribution</h4>
+
+<ul>
+<li>Fix image pulls attempting registry hosts configured without pull capability (<a href="https://github.com/containerd/containerd/pull/14661" target="_blank">#14661</a>)</li>
+<li>Fix image push hanging indefinitely when registry authorization fails (<a href="https://github.com/containerd/containerd/pull/14514" target="_blank">#14514</a>)</li>
+</ul>
+
+<h4 id="image-storage">Image Storage</h4>
+
+<ul>
+<li>Fix regression where content copy rejected &ldquo;-1&rdquo; as an unknown size (<a href="https://github.com/containerd/containerd/pull/14434" target="_blank">#14434</a>)</li>
+</ul>
+
+<h4 id="node-resource-interface-nri">Node Resource Interface (NRI)</h4>
+
+<ul>
+<li>Fix container creation being admitted after a required NRI plugin disconnects (<a href="https://github.com/containerd/containerd/pull/14687" target="_blank">#14687</a>)</li>
+</ul>
+
+<h4 id="runtime">Runtime</h4>
+
+<ul>
+<li>Apply hardening to deny AF_ALG and AF_VSOCK sockets in the default AppArmor profile (<a href="https://github.com/containerd/containerd/pull/14680" target="_blank">#14680</a>)</li>
+<li>Ensure grouped shims receive shutdown when the last active task is deleted (<a href="https://github.com/containerd/containerd/pull/14636" target="_blank">#14636</a>)</li>
+<li>Fix default AppArmor profile denying signals and ptrace between processes of the same container when profiles are stacked (<a href="https://github.com/containerd/containerd/pull/14590" target="_blank">#14590</a>)</li>
+<li>Fix tasks being omitted from task list and get when the shim State call times out (<a href="https://github.com/containerd/containerd/pull/14562" target="_blank">#14562</a>)</li>
+</ul>
+
+<h4 id="snapshotters">Snapshotters</h4>
+
+<ul>
+<li>Fix overlay directory removal and rename failures in rootless mode with tmpfs root on Linux 6.6+ (<a href="https://github.com/containerd/containerd/pull/14612" target="_blank">#14612</a>)</li>
+</ul>
+
+<p>Please try out the release binaries and report any issues at
+<a href="https://github.com/containerd/containerd/issues" target="_blank">https://github.com/containerd/containerd/issues</a>.</p>
+
+<h3 id="contributors">Contributors</h3>
+
+<ul>
+<li>Sebastiaan van Stijn</li>
+<li>Mike Brown</li>
+<li>Maksym Pavlenko</li>
+<li>Samuel Karp</li>
+<li>Akihiro Suda</li>
+<li>Antonio Ojea</li>
+<li>Phil Estes</li>
+<li>Krisztian Litkey</li>
+<li>Wei Fu</li>
+<li>Damien Grisonnet</li>
+<li>Derek McGowan</li>
+<li>Eshaan Mathur</li>
+<li>Paweł Gronowski</li>
+<li>Sebastien Tardif</li>
+<li>Tariq Ibrahim</li>
+<li>Alan Grosskurth</li>
+<li>AprilNEA</li>
+<li>Arpit Jain</li>
+<li>Aysha Afrah Ziya</li>
+<li>Chris Henzie</li>
+<li>Hsiu-Chi Tsai</li>
+<li>Ivan Hell</li>
+<li>Lola Delannoy</li>
+<li>Mitch Fultz</li>
+<li>Mykhaylo Sul</li>
+<li>Tõnis Tiigi</li>
+<li>jony montana</li>
+<li>ningmingxiao</li>
+<li>panadaWall</li>
+<li>psamuelvijay</li>
+</ul>
+
+<h3 id="changes">Changes</h3>
+
+<details><summary>73 commits</summary>
+<p>
+
+* Prepare release notes for v2.3.8 ([#14656](https://github.com/containerd/containerd/pull/14656))
+  * [`8d07db4c2`](https://github.com/containerd/containerd/commit/8d07db4c296a208512b7e7638f906322840527a1) Prepare release notes for v2.3.8
+* vendor: github.com/containerd/nri v0.12.5 ([#14687](https://github.com/containerd/containerd/pull/14687))
+  * [`8c079c985`](https://github.com/containerd/containerd/commit/8c079c9850d5032c3d3fc9fb5fd0050c22139abf) vendor: github.com/containerd/nri v0.12.5
+* ci: run node e2e against a matrix of supported Kubernetes releases and main ([#14642](https://github.com/containerd/containerd/pull/14642))
+  * [`e2b33bfcf`](https://github.com/containerd/containerd/commit/e2b33bfcf22db003269c6cc4c8c8b369441ee287) ci: run node e2e against a matrix of supported Kubernetes releases and main
+* docker: fetch only from hosts with pull capability (backport of f50f9… ([#14661](https://github.com/containerd/containerd/pull/14661))
+  * [`83d6ab091`](https://github.com/containerd/containerd/commit/83d6ab091e42a0431bf7e08d76addafe032897dc) docker: fetch only from hosts with pull capability
+* contrib/apparmor: deny AF_ALG and AF_VSOCK sockets (backport of 29f1191f5, 5e1373098) ([#14680](https://github.com/containerd/containerd/pull/14680))
+  * [`08067deee`](https://github.com/containerd/containerd/commit/08067deeeef3103f98104f981e8757fa2e11b35d) contrib/apparmor: Deny AF_VSOCK sockets in default container profile
+  * [`1611e11c1`](https://github.com/containerd/containerd/commit/1611e11c133447e2157c878155eb1295e0381d40) contrib/apparmor: Deny AF_ALG sockets in default container profile
+* go.mod: otel v1.47.0, klauspost/compress v1.20.2, moby/sys/user v0.5.1, x/net v0.60.0;  update Go to 1.26.11 ([#14645](https://github.com/containerd/containerd/pull/14645))
+  * [`f14376393`](https://github.com/containerd/containerd/commit/f143763931b9533e5b459810469c1821a53471fa) vendor: github.com/go-jose/go-jose/v4 v4.1.7 (security)
+  * [`61c9fc743`](https://github.com/containerd/containerd/commit/61c9fc7438bf364958ff355b37b171f031424184) vendor: github.com/go-jose/go-jose/v4 v4.1.6 (security)
+  * [`247e757c7`](https://github.com/containerd/containerd/commit/247e757c732d2cfb117ad5a379dfad3993efa9e2) vendor: github.com/go-jose/go-jose/v4 v4.1.5
+  * [`43f973330`](https://github.com/containerd/containerd/commit/43f9733303113f6fa1ab173bd73b67c4eb5b7a40) go.mod: github.com/moby/sys/user v0.5.1
+  * [`7930c2fb9`](https://github.com/containerd/containerd/commit/7930c2fb9d9ea5af41668d897af60e203a2f3bd4) update to go1.26.11
+  * [`6f7be0a9a`](https://github.com/containerd/containerd/commit/6f7be0a9a11341ec2e9aa73c593b112bd4212248) go.mod: golang.org/x/net v0.60.0
+  * [`042df88f7`](https://github.com/containerd/containerd/commit/042df88f7ba1a3e8c14b13f45fc5dce815c99268) go.mod: github.com/moby/sys/user v0.4.1
+  * [`54d21af33`](https://github.com/containerd/containerd/commit/54d21af3381c3f28878ba58a7431c2a09db07c04) pkg/oci: update TestOpenUserFileCapsReads to use newlined data
+  * [`df8d213e7`](https://github.com/containerd/containerd/commit/df8d213e762c2f22a0df5d1374210b4e6af1fb04) go.mod: github.com/klauspost/compress v1.20.2
+  * [`3c87846c3`](https://github.com/containerd/containerd/commit/3c87846c33031adb1bc6feb040615027e873ad6e) go.mod: go.opentelemetry.io/otel v1.47.0
+* runtime: invoke Shutdown after every task deletion ([#14636](https://github.com/containerd/containerd/pull/14636))
+  * [`6522ca252`](https://github.com/containerd/containerd/commit/6522ca252c8416a31341572c26b3dc8753b32b88) runtime: invoke Shutdown after every task deletion
+* cri: Fix image pull progress timeout during unpack ([#14619](https://github.com/containerd/containerd/pull/14619))
+  * [`463648b35`](https://github.com/containerd/containerd/commit/463648b35063795b6ae2fe3e7bc58905113dc427) cri: Fix image pull progress timeout during unpack
+* overlay: use userxattr on tmpfs when it supports user xattrs ([#14612](https://github.com/containerd/containerd/pull/14612))
+  * [`5776000a4`](https://github.com/containerd/containerd/commit/5776000a42d31f0b0e1444d63a2b06abd8d205ab) overlay: use userxattr on tmpfs when it supports user xattrs
+* update runc binary to v1.5.3 (security) ([#14563](https://github.com/containerd/containerd/pull/14563))
+  * [`e3bab44e8`](https://github.com/containerd/containerd/commit/e3bab44e895cf5f24a35b397e48b81ccd4e8089f) update runc binary to v1.5.3
+* apparmor: allow signals and ptrace for stacked profile peers ([#14590](https://github.com/containerd/containerd/pull/14590))
+  * [`f4cc0fbaf`](https://github.com/containerd/containerd/commit/f4cc0fbaf6273dbf4f2bb994bfaa4faabc5351f0) apparmor: allow signals and ptrace for unconfined stacked peers
+* Revert "fix: propagate `context deadline exceeded` error properly" ([#14562](https://github.com/containerd/containerd/pull/14562))
+  * [`72ef08a68`](https://github.com/containerd/containerd/commit/72ef08a68637d9b6cadae3aa410363100db28bd8) Revert "fix: propagate `context deadline exceeded` error properly"
+* CI: install kernel-module-extra from image's point release ([#14597](https://github.com/containerd/containerd/pull/14597))
+  * [`1d32ab348`](https://github.com/containerd/containerd/commit/1d32ab348bb5494734b59d48b62a322adffa85d1) script/vm: install kernel-modules-extra from the image's point release
+* Backport metrics fixes to pass e2e tests ([#14583](https://github.com/containerd/containerd/pull/14583))
+  * [`417abe58d`](https://github.com/containerd/containerd/commit/417abe58d60276f17ec618eb47d0334d76afb553) cri: fix container_start_time_seconds unit conversion
+  * [`055e974ed`](https://github.com/containerd/containerd/commit/055e974ed9b12758016a7c380aafd86a5c0f0606) cri: skip failed container instead of dropping entire sandbox metrics
+* vendor: github.com/containerd/imgcrypt/v2 v2.0.3 ([#14357](https://github.com/containerd/containerd/pull/14357))
+  * [`e4d1689b2`](https://github.com/containerd/containerd/commit/e4d1689b2c2c5611ff37b5b59307387c19bd7704) [release/2.3] vendor: github.com/containerd/imgcrypt/v2 v2.0.3
+* sandbox: convert shim metrics errors to native errors ([#14555](https://github.com/containerd/containerd/pull/14555))
+  * [`feeed2495`](https://github.com/containerd/containerd/commit/feeed2495e04972880d3caeaa847c3dabae86b20) sandbox: convert shim metrics errors to native errors
+* remotes/docker: close request body when authorization fails ([#14514](https://github.com/containerd/containerd/pull/14514))
+  * [`d06b904a8`](https://github.com/containerd/containerd/commit/d06b904a888a6cadd91bbac7254a321f6358f0aa) remotes/docker: close request body when authorization fails
+* overlay: don't override a configured index mount option ([#14492](https://github.com/containerd/containerd/pull/14492))
+  * [`b751a46e6`](https://github.com/containerd/containerd/commit/b751a46e65e59d876c1e9d882532e82450d47dbd) overlay: don't override a configured index mount option
+* integration: test upgrades from 2.2 into 2.3 ([#14449](https://github.com/containerd/containerd/pull/14449))
+  * [`ad422ea2f`](https://github.com/containerd/containerd/commit/ad422ea2fd9a2b42b00f48b12b2e332ca2e75d82) integration: test upgrades from 2.2 into 2.3
+* update runhcs to v0.15.0 ([#14451](https://github.com/containerd/containerd/pull/14451))
+  * [`7708b8e4f`](https://github.com/containerd/containerd/commit/7708b8e4f9a3b163919df3dab1ce2853614598cb) update runhcs to v0.15.0
+* go.mod: keep patch version at lowest possible ([#14377](https://github.com/containerd/containerd/pull/14377))
+  * [`a1d90f463`](https://github.com/containerd/containerd/commit/a1d90f4632f5098f468c7640a39c4469b1e9ed9b) go.mod: keep patch version at lowest possible
+* core/content: Copy: restore support for "-1" as unknown size ([#14434](https://github.com/containerd/containerd/pull/14434))
+  * [`909c6069b`](https://github.com/containerd/containerd/commit/909c6069b5bd503342f31a5e9eb4fc4ddde3a06a) core/content: Copy: restore support for "-1" as unknown size
+  * [`046c6ec7f`](https://github.com/containerd/containerd/commit/046c6ec7f4da68d9916bfda59712d3ff281466c0) ctr: push-object: check for negative content size
+  * [`a0da4a90c`](https://github.com/containerd/containerd/commit/a0da4a90c575b7bf37f466a3dc3040ecb18b3322) remotes: PushHandler: reject negative descriptor sizes
+  * [`5ae952b7f`](https://github.com/containerd/containerd/commit/5ae952b7fbbbad7ebb4fe83ad0b3b156ddd6cdf8) core/content: WriteBlob: reject negative descriptor sizes
+  * [`a7c144011`](https://github.com/containerd/containerd/commit/a7c1440113a5895bea9f17fe9b8337ee49fd413c) content/testsuite: specify blob sizes in WriteBlob tests
+* fixes for runtime_platforms migration ([#14421](https://github.com/containerd/containerd/pull/14421))
+  * [`de725ba9c`](https://github.com/containerd/containerd/commit/de725ba9c350ba842e916ac59bcf4c00316d707c) fixes or runtime_platforms migration
+* pkg/archive: reject out-of-range device numbers in layer headers ([#13793](https://github.com/containerd/containerd/pull/13793))
+  * [`b14440f37`](https://github.com/containerd/containerd/commit/b14440f379de9da421e2bfdc0e54b886f024be7d) pkg/archive: reject out-of-range device numbers in layer headers
+* fixes nil config flakes for spec and runtimeoptions ([#14404](https://github.com/containerd/containerd/pull/14404))
+  * [`cec6b814d`](https://github.com/containerd/containerd/commit/cec6b814d47a7d321aef8f45b40027b08e7306af) fixes nil config flakes for spec and runtimeoptions
+* erofs: add fsync_on_commit to sync a layer before its commit ([#14397](https://github.com/containerd/containerd/pull/14397))
+  * [`d31af63df`](https://github.com/containerd/containerd/commit/d31af63df1308ad5ef4a150cdba4457c3218e041) erofs: add fsync_on_commit to sync a layer before its commit
+* workflows: pin runner to ubuntu-24.04 ([#14393](https://github.com/containerd/containerd/pull/14393))
+  * [`64e2c0f05`](https://github.com/containerd/containerd/commit/64e2c0f058d63fe0cc7c39fb59a864ecf3e57941) workflows: pin runner to ubuntu-24.04
+* ci: retry limactl start on VM boot failure ([#14387](https://github.com/containerd/containerd/pull/14387))
+  * [`58779d02a`](https://github.com/containerd/containerd/commit/58779d02af90fa70f657e7e051a5c4b166b53fd4) ci: retry limactl start on VM boot failure
+* script/vm: mask systemd-tmpfiles-clean.timer ([#14385](https://github.com/containerd/containerd/pull/14385))
+  * [`dae1d497a`](https://github.com/containerd/containerd/commit/dae1d497aa7f8c5fad0c88f7df6d2c656709ad89) script/vm: mask systemd-tmpfiles-clean.timer
+</p>
+</details>
+
+<h3 id="changes-from-containerd-nri">Changes from containerd/nri</h3>
+
+<details><summary>64 commits</summary>
+<p>
+
+* adaptation: do not relay requests to a plugin whose connection is closed ([containerd/nri#338](https://github.com/containerd/nri/pull/338))
+  * [`01c96c7`](https://github.com/containerd/nri/commit/01c96c7ec5619313b0ab6d030020e6e8d492ba42) adaptation: do not relay requests to a plugin whose connection is closed
+* multiplex: reject frames with oversized payload length ([containerd/nri#327](https://github.com/containerd/nri/pull/327))
+  * [`53f1929`](https://github.com/containerd/nri/commit/53f1929c07b9d3c5e9251f613db458959e44defa) multiplex: reject frames with oversized payload length
+* minor[version.go]: use ParseUint instead of ParseInt ([containerd/nri#334](https://github.com/containerd/nri/pull/334))
+  * [`49f3614`](https://github.com/containerd/nri/commit/49f3614486c8ff085e577d942a53366e81682859) minor[version.go]: use ParseUint instead of ParseInt
+* Failure policy ([containerd/nri#329](https://github.com/containerd/nri/pull/329))
+  * [`0a7f870`](https://github.com/containerd/nri/commit/0a7f870b35aa577b5316dff3a79209b81cf0f41b) adaptation: add tests for the failure scenarios raised in review
+  * [`9ba3d2d`](https://github.com/containerd/nri/commit/9ba3d2d77777d1d3504a508e887e1abea4e978fa) api: apply review wording suggestions to FailurePolicy
+  * [`e4785d7`](https://github.com/containerd/nri/commit/e4785d75da51f94bd2fb7bc0cf577c42d9f89d19) api,adaptation,stub: add a per-plugin failure policy
+  * [`2e15eef`](https://github.com/containerd/nri/commit/2e15eef7a318c4b144b50a7f790d19ab128b8768) adaptation: factor plugin request error handling into one helper
+* replace x/mod semver with local implementation ([containerd/nri#320](https://github.com/containerd/nri/pull/320))
+  * [`1365084`](https://github.com/containerd/nri/commit/13650841ee37d69868a3451cbac865c6a473c6b7) replace x/mod semver with local implementation
+* update plugins to current NRI version ([containerd/nri#315](https://github.com/containerd/nri/pull/315))
+  * [`420e081`](https://github.com/containerd/nri/commit/420e0816e664ed282729ef27ccb97142abbe54d9) update plugins to current NRI version
+* examples: update for current NRI and cgroups versions ([containerd/nri#314](https://github.com/containerd/nri/pull/314))
+  * [`492ff6c`](https://github.com/containerd/nri/commit/492ff6c638c23fca8f717dc8411fdcb7c0d11763) examples: update for current NRI and cgroups versions
+* chore(deps): plugins/differ bump github.com/r3labs/diff/v3 v3.0.2, github.com/goccy/go-yaml v1.13.7 ([containerd/nri#313](https://github.com/containerd/nri/pull/313))
+  * [`d02a067`](https://github.com/containerd/nri/commit/d02a067a3ec950dc8518541cfda9c0c0003e2807) chore(deps): plugins/differ bump github.com/goccy/go-yaml v1.13.7
+  * [`b0ac9aa`](https://github.com/containerd/nri/commit/b0ac9aaf6e62115b800af763cc1ceeb1b0f18034) chore(deps): plugins/differ bump github.com/r3labs/diff/v3 v3.0.2
+* chore(deps): bump google.golang.org/grpc v1.65.1 ([containerd/nri#312](https://github.com/containerd/nri/pull/312))
+  * [`8db1158`](https://github.com/containerd/nri/commit/8db1158c84ffa2e8bd619a3b9eb8ac4e723567c7) chore(deps): bump google.golang.org/grpc v1.65.1
+* chore(deps): bump sigs.k8s.io/yaml v1.5.0 ([containerd/nri#311](https://github.com/containerd/nri/pull/311))
+  * [`98d54e5`](https://github.com/containerd/nri/commit/98d54e58757f0115de07002c99c1a14d4b7a6257) chore(deps): bump sigs.k8s.io/yaml v1.5.0
+* rewrite tests without ginkgo ([containerd/nri#309](https://github.com/containerd/nri/pull/309))
+  * [`6ed16f8`](https://github.com/containerd/nri/commit/6ed16f86951e83cbbf3825eda9daa3d4eb5eba8f) pkg/net/multiplex: rewrite tests without ginkgo
+  * [`5e53b31`](https://github.com/containerd/nri/commit/5e53b31afb6eeb828ca16fb33c6776f36c1832ab) pkg/adaptation: rewrite tests without ginkgo
+  * [`f0edf67`](https://github.com/containerd/nri/commit/f0edf671ace63980107bb95fa0802b5b67b26e1e) pkg/runtime-tools/generate: rewrite tests without ginkgo
+* fix(adaptation): record sysctl removal markers in Linux.Sysctl ([containerd/nri#300](https://github.com/containerd/nri/pull/300))
+  * [`f02bd69`](https://github.com/containerd/nri/commit/f02bd695ad3d18372a578db613836c2d88df9c3a) fix(adaptation): record sysctl removal markers in Linux.Sysctl
+* ci: update actions, pin actions by sha, and apply zizmor fixes, and update to ubuntu 26.04 ([containerd/nri#306](https://github.com/containerd/nri/pull/306))
+  * [`d952523`](https://github.com/containerd/nri/commit/d952523c228ec8120116837245720d14a84814d0) ci: update to ubuntu-26.04
+  * [`d58850c`](https://github.com/containerd/nri/commit/d58850caa8cd24ca33893dc543852dfe49e1596f) ci: pin all actions by sha
+  * [`8d07299`](https://github.com/containerd/nri/commit/8d0729900bcf9f09c1e08b8c0641ac1252d0b4d7) ci: set default permissions, concurrency, and fix zizmor linting
+  * [`b54c44f`](https://github.com/containerd/nri/commit/b54c44fb715a67278294f4b390d241034688c54c) ci: update codespell-project/actions-codespell@v2.2
+  * [`c2b379f`](https://github.com/containerd/nri/commit/c2b379ff45193e226bc05e3b0309b1f6d1320340) ci: update github/codeql-action v4.37.7
+  * [`de3aa56`](https://github.com/containerd/nri/commit/de3aa56e53c9a1cb05e16d0da866258b61f218a3) ci: update sigstore/cosign-installer@v4.1.2
+  * [`6597f73`](https://github.com/containerd/nri/commit/6597f73197f3be16f806d660459a7fedaf4a4798) ci: update golangci/golangci-lint-action@v9.3.0
+  * [`3d0359b`](https://github.com/containerd/nri/commit/3d0359bc626aa753952db6a4be6e27f5b777903b) ci: update docker actions
+  * [`ebdebf6`](https://github.com/containerd/nri/commit/ebdebf68ef55b29478e421b0dd0686ce8b15589d) ci: update actions/setup-go@v7.0.0
+  * [`2a66ab2`](https://github.com/containerd/nri/commit/2a66ab245d06f969e8e5f723e51936b016f00e1e) ci: update actions/checkout@v7.0.1
+  * [`3bfe8b2`](https://github.com/containerd/nri/commit/3bfe8b27fa62cb0c25a83de7d741350e05c00a40) ci: use reusable install-go action
+* chore(deps):  go.yaml.in/yaml/v3 v3.0.5, testify v1.12.1, logrus v1.9.4 ([containerd/nri#308](https://github.com/containerd/nri/pull/308))
+  * [`9120181`](https://github.com/containerd/nri/commit/912018159cd10a0bf68269c6e6308916287041c1) chore(deps): github.com/sirupsen/logrus v1.9.4
+  * [`081b62d`](https://github.com/containerd/nri/commit/081b62d134fe33bc0b926cceb2914f1412da70fc) chore(deps): github.com/stretchr/testify v1.12.1
+  * [`1a657cf`](https://github.com/containerd/nri/commit/1a657cf628578b8221345dac2d028a183e415829) chore(deps): go.yaml.in/yaml/v3 v3.0.5
+* ci: declare contents: read on ci.yml and codespell.yml ([containerd/nri#296](https://github.com/containerd/nri/pull/296))
+  * [`925060e`](https://github.com/containerd/nri/commit/925060e9079425122c8f70968bfdf5e071661e2e) ci: declare contents: read on ci.yml and codespell.yml
+* docs: add context to nri image keys ([containerd/nri#307](https://github.com/containerd/nri/pull/307))
+  * [`03cfa9c`](https://github.com/containerd/nri/commit/03cfa9c2ba28faa83cc30ea979992d1b694bfb17) docs: add context to nri image keys
+* api,adaptation: add container image info ([containerd/nri#302](https://github.com/containerd/nri/pull/302))
+  * [`6327012`](https://github.com/containerd/nri/commit/632701238ecc4681d9e88efad79c83b53afaacd5) api,adaptation: add container image info
+* Remove dependency on `github.com/opencontainers/runtime-tools` ([containerd/nri#305](https://github.com/containerd/nri/pull/305))
+  * [`6113b94`](https://github.com/containerd/nri/commit/6113b94b794d8801dd5358d43e3ec59af6031844) Remove dependency on `github.com/opencontainers/runtime-tools`
+  * [`a673378`](https://github.com/containerd/nri/commit/a6733780ad22adf81dd3b71e5a27966c00987ac0) fix linting
+* replace uses of deprecated gopkg.in/yaml.v3 module ([containerd/nri#293](https://github.com/containerd/nri/pull/293))
+  * [`8c90b09`](https://github.com/containerd/nri/commit/8c90b09def280c839d3a3bf56faafdec5ef58bda) replace uses of deprecated gopkg.in/yaml.v3 module
+* adaptation: avoid holding lock across runtime update callback ([containerd/nri#301](https://github.com/containerd/nri/pull/301))
+  * [`55afaa2`](https://github.com/containerd/nri/commit/55afaa25d2d7827cd51841a5cc2f09981544b894) adaptation: avoid holding lock across runtime update callback
+* docs: Fix typo in containerd config for default validator. ([containerd/nri#297](https://github.com/containerd/nri/pull/297))
+  * [`b7e479f`](https://github.com/containerd/nri/commit/b7e479f52f51be794ff24af3a5103f7db47ce08d) docs: Fix typo in containerd config for default validator.
+* Fix .gitignore ([containerd/nri#290](https://github.com/containerd/nri/pull/290))
+  * [`0d37892`](https://github.com/containerd/nri/commit/0d37892494085e17e266a7643d8ac37fe6e7eea1) fix .gitignore to include info/none
+  * [`0a92ac9`](https://github.com/containerd/nri/commit/0a92ac958717b461fbf43d76fd56e0de6eef3115) delete manually-added none file
+</p>
+</details>
+
+<h3 id="dependency-changes">Dependency Changes</h3>
+
+<ul>
+<li><strong>github.com/ProtonMail/go-crypto</strong>                                              v1.4.1 <strong><em>new</em></strong></li>
+<li><strong>github.com/cloudflare/circl</strong>                                                  v1.6.3 <strong><em>new</em></strong></li>
+<li><strong>github.com/containerd/imgcrypt/v2</strong>                                            v2.0.2 -&gt; v2.0.3</li>
+<li><strong>github.com/containerd/nri</strong>                                                    v0.12.0 -&gt; v0.12.5</li>
+<li><strong>github.com/containers/ocicrypt</strong>                                               v1.2.1 -&gt; v1.3.2</li>
+<li><strong>github.com/felixge/httpsnoop</strong>                                                 v1.0.4 -&gt; v1.1.0</li>
+<li><strong>github.com/go-jose/go-jose/v4</strong>                                                v4.1.4 -&gt; v4.1.7</li>
+<li><strong>github.com/go-logr/logr</strong>                                                      v1.4.3 -&gt; v1.4.4</li>
+<li><strong>github.com/grpc-ecosystem/grpc-gateway/v2</strong>                                    v2.28.0 -&gt; v2.30.0</li>
+<li><strong>github.com/klauspost/compress</strong>                                                v1.18.5 -&gt; v1.20.2</li>
+<li><strong>github.com/miekg/pkcs11</strong>                                                      v1.1.1 -&gt; v1.1.2</li>
+<li><strong>github.com/moby/sys/user</strong>                                                     v0.4.0 -&gt; v0.5.1</li>
+<li><strong>github.com/smallstep/pkcs7</strong>                                                   v0.1.1 -&gt; v0.2.1</li>
+<li><strong>github.com/stretchr/testify</strong>                                                  v1.11.1 -&gt; v1.12.1</li>
+<li><strong>go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc</strong>  v0.68.0 -&gt; v0.72.0</li>
+<li><strong>go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp</strong>                v0.68.0 -&gt; v0.72.0</li>
+<li><strong>go.opentelemetry.io/otel</strong>                                                     v1.44.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/exporters/otlp/otlptrace</strong>                            v1.43.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc</strong>              v1.43.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp</strong>              v1.43.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/log</strong>                                                 v1.47.0 <strong><em>new</em></strong></li>
+<li><strong>go.opentelemetry.io/otel/metric</strong>                                              v1.44.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/sdk</strong>                                                 v1.44.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/otel/trace</strong>                                               v1.44.0 -&gt; v1.47.0</li>
+<li><strong>go.opentelemetry.io/proto/otlp</strong>                                               v1.10.0 -&gt; v1.11.0</li>
+<li><strong>go.yaml.in/yaml/v3</strong>                                                           v3.0.5 <strong><em>new</em></strong></li>
+<li><strong>golang.org/x/crypto</strong>                                                          v0.55.0 -&gt; v0.57.0</li>
+<li><strong>golang.org/x/mod</strong>                                                             v0.38.0 -&gt; v0.41.0</li>
+<li><strong>golang.org/x/net</strong>                                                             v0.58.0 -&gt; v0.60.0</li>
+<li><strong>golang.org/x/sync</strong>                                                            v0.22.0 -&gt; v0.23.0</li>
+<li><strong>golang.org/x/sys</strong>                                                             v0.47.0 -&gt; v0.48.0</li>
+<li><strong>golang.org/x/term</strong>                                                            v0.45.0 -&gt; v0.46.0</li>
+<li><strong>golang.org/x/text</strong>                                                            v0.41.0 -&gt; v0.42.0</li>
+<li><strong>google.golang.org/genproto/googleapis/api</strong>                                    3dc84a4a5aaa -&gt; 8a89bd6388cc</li>
+<li><strong>google.golang.org/genproto/googleapis/rpc</strong>                                    3dc84a4a5aaa -&gt; 8a89bd6388cc</li>
+<li><strong>google.golang.org/protobuf</strong>                                                   f2248ac996af -&gt; v1.36.12</li>
+</ul>
+
+<p>Previous release can be found at <a href="https://github.com/containerd/containerd/releases/tag/v2.3.7" target="_blank">v2.3.7</a></p>
+
+<h3 id="which-file-should-i-download">Which file should I download?</h3>
+
+<ul>
+<li><code>containerd-&lt;VERSION&gt;-&lt;OS&gt;-&lt;ARCH&gt;.tar.gz</code>:         ✅Recommended. Dynamically linked with glibc 2.35 (Ubuntu 22.04).</li>
+<li><code>containerd-static-&lt;VERSION&gt;-&lt;OS&gt;-&lt;ARCH&gt;.tar.gz</code>:  Statically linked. Expected to be used on Linux distributions that do not use glibc &gt;= 2.35. Not position-independent.</li>
+</ul>
+
+<p>In addition to containerd, typically you will have to install <a href="https://github.com/opencontainers/runc/releases" target="_blank">runc</a>
+and <a href="https://github.com/containernetworking/plugins/releases" target="_blank">CNI plugins</a> from their official sites too.</p>
+
+<p>See also the <a href="https://github.com/containerd/containerd/blob/main/docs/getting-started.md" target="_blank">Getting Started</a> documentation.</p>
+<br><h2>containerd/nerdctl</h2> <h3>Release notes for v2.4.3</h3><h4>2026-12-04</h4><h2 id="changes">Changes</h2>
+
+<ul>
+<li>Cherry-picks from <code>main</code> to <code>release/2.4</code> <a href="https://github.com/containerd/nerdctl/pull/5387" target="_blank">https://github.com/containerd/nerdctl/pull/5387</a>
+
+<ul>
+<li><code>nerdctl container</code>: Fix <code>--device-cgroup-rule</code> not to depend on the runtime-added default entries, and to accept <code>*</code> with crun on cgroup v1 (#5319, thanks to @TDnorthgarden)</li>
+<li><code>nerdctl container</code>: Do not set the default <code>net.ipv4.ip_unprivileged_port_start</code> sysctl on kernels without it (&lt; 4.11) (#5361, thanks to @dingyiyi0226)</li>
+<li><code>nerdctl container</code>: Apply the default propagation to shorthand bind mounts (<code>-v SRC:DST</code>) (#5366, thanks to @qwe962)</li>
+<li><code>nerdctl container</code>: Strip the UTF-8 BOM from <code>--env-file</code> (#5312, thanks to @sarankumar1325)</li>
+<li><code>nerdctl cp</code>: Keep host-to-container writes inside the container mount, even when a process in the container replaces a path component with a symlink (#5336, thanks to @danielcho02)</li>
+<li><code>nerdctl image</code>: Fix <code>nerdctl tag</code> with an image ID as the source (#5356, thanks to @immanuwell)</li>
+<li><code>nerdctl image</code>: Fix <code>nerdctl load</code> and <code>nerdctl {run,create} oci-archive://...</code> occasionally missing the loaded images (#5373)</li>
+<li><code>nerdctl compose</code>: Fix <code>create_host_path</code> creating only the host path of the last bind volume (#5318, thanks to @ogulcanaydogan)</li>
+<li><code>nerdctl logs</code>: Fix the default <code>fluentd-retry-wait</code> of the fluentd logging driver (#5321, thanks to @ogulcanaydogan)</li>
+<li>Fix a hang after a failure to lock the file store (#5314, thanks to @ogulcanaydogan)</li>
+<li><code>go.mod</code>: Update containerd library to v2.4.3, which hardens the <code>nerdctl-default</code> AppArmor profile and fixes it for stacked profiles (#5385, #5388)</li>
+<li><code>nerdctl-full</code>: Update containerd (2.4.3), runc (1.6.0), CNI plugins (1.10.0), BuildKit (0.35.1), RootlessKit (3.4.0) (#5329, #5385)</li>
+</ul></li>
+</ul>
+
+<p>Full changes: <a href="https://github.com/containerd/nerdctl/milestone/71?closed=1" target="_blank">https://github.com/containerd/nerdctl/milestone/71?closed=1</a>
+Thanks to @TDnorthgarden @danielcho02 @dingyiyi0226 @immanuwell @ogulcanaydogan @qwe962 @sarankumar1325</p>
+
+<blockquote>
+<p>[!NOTE]
+Claude was used for drafting this release note</p>
+</blockquote>
+
+<h2 id="compatible-containerd-versions">Compatible containerd versions</h2>
+
+<p>This release of nerdctl is expected to be used with containerd v1.7 or later.
+Some features may not work with other releases of containerd.</p>
+
+<h2 id="about-the-binaries">About the binaries</h2>
+
+<ul>
+<li>Minimal (<code>nerdctl-2.4.3-linux-amd64.tar.gz</code>): nerdctl only</li>
+<li>Full (<code>nerdctl-full-2.4.3-linux-amd64.tar.gz</code>):    Includes dependencies such as containerd, runc, and CNI</li>
+</ul>
+
+<h3 id="minimal">Minimal</h3>
+
+<p>Extract the archive to a path like <code>/usr/local/bin</code> or <code>~/bin</code> .
+<details><summary>tar Cxzvvf /usr/local/bin nerdctl-2.4.3-linux-amd64.tar.gz</summary>
+<p></p>
+
+<pre><code>-rwxr-xr-x root/root  32653474 2026-12-04 09:15 nerdctl
+-rwxr-xr-x root/root     23390 2026-12-04 09:14 containerd-rootless-setuptool.sh
+-rwxr-xr-x root/root      9555 2026-12-04 09:14 containerd-rootless.sh
+</code></pre>
+
+<p></p>
+</details></p>
+
+<h3 id="full">Full</h3>
+
+<p>Extract the archive to a path like <code>/usr/local</code> or <code>~/.local</code> .</p>
+
+<details><summary>tar Cxzvvf /usr/local nerdctl-full-2.4.3-linux-amd64.tar.gz</summary>
+<p>
+
+```
+drwxr-xr-x 0/0               0 2026-12-04 09:24 bin/
+-rwxr-xr-x 0/0        35092081 2026-11-19 17:09 bin/buildctl
+-rwxr-xr-x 0/0        29909144 2025-05-12 13:10 bin/buildg
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-bandwidth -> ../libexec/cni/bandwidth
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-bridge -> ../libexec/cni/bridge
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-dhcp -> ../libexec/cni/dhcp
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-dummy -> ../libexec/cni/dummy
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-firewall -> ../libexec/cni/firewall
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-host-device -> ../libexec/cni/host-device
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-host-local -> ../libexec/cni/host-local
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-ipvlan -> ../libexec/cni/ipvlan
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-loopback -> ../libexec/cni/loopback
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-macvlan -> ../libexec/cni/macvlan
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-portmap -> ../libexec/cni/portmap
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-ptp -> ../libexec/cni/ptp
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-sbr -> ../libexec/cni/sbr
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-static -> ../libexec/cni/static
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-tap -> ../libexec/cni/tap
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-tuning -> ../libexec/cni/tuning
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-vlan -> ../libexec/cni/vlan
+lrwxrwxrwx 0/0               0 2026-12-04 09:23 bin/buildkit-cni-vrf -> ../libexec/cni/vrf
+-rwxr-xr-x 0/0        81658881 2026-11-19 17:09 bin/buildkitd
+-rwxr-xr-x 0/0        16870384 2026-12-04 09:22 bin/bypass4netns
+-rwxr-xr-x 0/0         6615202 2026-12-04 09:22 bin/bypass4netnsd
+-rwxr-xr-x 0/0        40604368 2026-12-04 09:22 bin/containerd
+-rwxr-xr-x 0/0        12079288 2025-11-06 01:44 bin/containerd-fuse-overlayfs-grpc
+-rwxr-xr-x 0/0           23390 2026-12-04 09:24 bin/containerd-rootless-setuptool.sh
+-rwxr-xr-x 0/0            9555 2026-12-04 09:24 bin/containerd-rootless.sh
+-rwxr-xr-x 0/0         8143010 2026-12-04 09:22 bin/containerd-shim-runc-v2
+-rwxr-xr-x 0/0        60186784 2026-10-27 07:32 bin/containerd-stargz-grpc
+-rwxr-xr-x 0/0        24852942 2026-12-04 09:23 bin/ctd-decoder
+-rwxr-xr-x 0/0        23244962 2026-12-04 09:22 bin/ctr
+-rwxr-xr-x 0/0        34421362 2026-12-04 09:23 bin/ctr-enc
+-rwxr-xr-x 0/0        25022624 2026-10-27 07:32 bin/ctr-remote
+-rwxr-xr-x 0/0         1695520 2026-12-04 09:23 bin/fuse-overlayfs
+-rwxr-xr-x 0/0        11153570 2026-12-04 09:22 bin/gomodjail
+-rwxr-xr-x 0/0        32616610 2026-12-04 09:24 bin/nerdctl
+-rwxr-xr-x 0/0        43778928 2026-12-04 09:24 bin/nerdctl.gomodjail
+-rwxr-xr-x 0/0        12487445 2026-12-02 02:47 bin/rootlessctl
+-rwxr-xr-x 0/0        24330503 2026-12-02 02:47 bin/rootlesskit
+-rwxr-xr-x 0/0        11146576 2026-12-04 09:22 bin/runc
+-rwxr-xr-x 0/0        59388064 2026-10-27 07:32 bin/stargz-fuse-manager
+-rwxr-xr-x 0/0        11448480 2026-10-27 07:32 bin/stargz-store-helper
+-rwxr-xr-x 0/0          870496 2026-12-04 09:23 bin/tini
+drwxr-xr-x 0/0               0 2026-12-04 09:23 lib/
+drwxr-xr-x 0/0               0 2026-12-04 09:23 lib/systemd/
+drwxr-xr-x 0/0               0 2026-12-04 09:23 lib/systemd/system/
+-rw-r--r-- 0/0            1309 2026-12-04 09:23 lib/systemd/system/buildkit.service
+-rw-r--r-- 0/0            1248 2026-12-04 09:21 lib/systemd/system/containerd.service
+-rw-r--r-- 0/0             312 2026-12-04 09:23 lib/systemd/system/stargz-snapshotter.service
+drwxr-xr-x 0/0               0 2026-12-04 09:23 libexec/
+drwxr-xr-x 0/0               0 2026-11-09 16:11 libexec/cni/
+-rw-r--r-- 0/0           11357 2026-11-09 16:11 libexec/cni/LICENSE
+-rw-r--r-- 0/0            2343 2026-11-09 16:11 libexec/cni/README.md
+-rwxr-xr-x 0/0         6259693 2026-11-09 16:11 libexec/cni/bandwidth
+-rwxr-xr-x 0/0         9347851 2026-11-09 16:11 libexec/cni/bridge
+-rwxr-xr-x 0/0        15336356 2026-11-09 16:11 libexec/cni/dhcp
+-rwxr-xr-x 0/0         8840214 2026-11-09 16:11 libexec/cni/dummy
+-rwxr-xr-x 0/0         6737591 2026-11-09 16:11 libexec/cni/firewall
+-rwxr-xr-x 0/0         8820680 2026-11-09 16:11 libexec/cni/host-device
+-rwxr-xr-x 0/0         5606278 2026-11-09 16:11 libexec/cni/host-local
+-rwxr-xr-x 0/0         8864997 2026-11-09 16:11 libexec/cni/ipvlan
+-rwxr-xr-x 0/0         5332267 2026-11-09 16:11 libexec/cni/loopback
+-rwxr-xr-x 0/0         8899791 2026-11-09 16:11 libexec/cni/macvlan
+-rwxr-xr-x 0/0         6398844 2026-11-09 16:11 libexec/cni/portmap
+-rwxr-xr-x 0/0         9147409 2026-11-09 16:11 libexec/cni/ptp
+-rwxr-xr-x 0/0         5576217 2026-11-09 16:11 libexec/cni/sbr
+-rwxr-xr-x 0/0         4921234 2026-11-09 16:11 libexec/cni/static
+-rwxr-xr-x 0/0         9051124 2026-11-09 16:11 libexec/cni/tap
+-rwxr-xr-x 0/0         5415563 2026-11-09 16:11 libexec/cni/tuning
+-rwxr-xr-x 0/0         8862220 2026-11-09 16:11 libexec/cni/vlan
+-rwxr-xr-x 0/0         5738406 2026-11-09 16:11 libexec/cni/vrf
+drwxr-xr-x 0/0               0 2026-12-04 09:21 share/
+drwxr-xr-x 0/0               0 2026-12-04 09:24 share/doc/
+drwxr-xr-x 0/0               0 2026-12-04 09:24 share/doc/nerdctl/
+-rw-r--r-- 0/0           12380 2026-12-04 09:14 share/doc/nerdctl/README.md
+drwxr-xr-x 0/0               0 2026-12-04 09:14 share/doc/nerdctl/docs/
+-rw-r--r-- 0/0            3953 2026-12-04 09:14 share/doc/nerdctl/docs/build.md
+-rw-r--r-- 0/0            2570 2026-12-04 09:14 share/doc/nerdctl/docs/builder-debug.md
+-rw-r--r-- 0/0            4779 2026-12-04 09:14 share/doc/nerdctl/docs/cni.md
+-rw-r--r-- 0/0           97982 2026-12-04 09:14 share/doc/nerdctl/docs/command-reference.md
+-rw-r--r-- 0/0            1895 2026-12-04 09:14 share/doc/nerdctl/docs/compose.md
+-rw-r--r-- 0/0            7903 2026-12-04 09:14 share/doc/nerdctl/docs/config.md
+-rw-r--r-- 0/0            9138 2026-12-04 09:14 share/doc/nerdctl/docs/cosign.md
+-rw-r--r-- 0/0            5652 2026-12-04 09:14 share/doc/nerdctl/docs/cvmfs.md
+drwxr-xr-x 0/0               0 2026-12-04 09:14 share/doc/nerdctl/docs/dev/
+-rw-r--r-- 0/0           12701 2026-12-04 09:14 share/doc/nerdctl/docs/dev/auditing_dockerfile.md
+-rw-r--r-- 0/0            8587 2026-12-04 09:14 share/doc/nerdctl/docs/dev/store.md
+-rw-r--r-- 0/0            3148 2026-12-04 09:14 share/doc/nerdctl/docs/dir.md
+-rw-r--r-- 0/0            1826 2026-12-04 09:14 share/doc/nerdctl/docs/erofs.md
+-rw-r--r-- 0/0             906 2026-12-04 09:14 share/doc/nerdctl/docs/experimental.md
+-rw-r--r-- 0/0           14763 2026-12-04 09:14 share/doc/nerdctl/docs/faq.md
+-rw-r--r-- 0/0             884 2026-12-04 09:14 share/doc/nerdctl/docs/freebsd.md
+-rw-r--r-- 0/0            5585 2026-12-04 09:14 share/doc/nerdctl/docs/gpu.md
+-rw-r--r-- 0/0            3919 2026-12-04 09:14 share/doc/nerdctl/docs/healthchecks.md
+drwxr-xr-x 0/0               0 2026-12-04 09:14 share/doc/nerdctl/docs/images/
+-rw-r--r-- 0/0            1540 2026-12-04 09:14 share/doc/nerdctl/docs/images/nerdctl-white.svg
+-rw-r--r-- 0/0            1462 2026-12-04 09:14 share/doc/nerdctl/docs/images/nerdctl.svg
+-rw-r--r-- 0/0          684421 2026-12-04 09:14 share/doc/nerdctl/docs/images/rootlessKit-network-design.png
+-rw-r--r-- 0/0           14462 2026-12-04 09:14 share/doc/nerdctl/docs/ipfs.md
+-rw-r--r-- 0/0            2426 2026-12-04 09:14 share/doc/nerdctl/docs/multi-platform.md
+-rw-r--r-- 0/0            2960 2026-12-04 09:14 share/doc/nerdctl/docs/notation.md
+-rw-r--r-- 0/0            2806 2026-12-04 09:14 share/doc/nerdctl/docs/nydus.md
+-rw-r--r-- 0/0            3277 2026-12-04 09:14 share/doc/nerdctl/docs/ocicrypt.md
+-rw-r--r-- 0/0            2215 2026-12-04 09:14 share/doc/nerdctl/docs/overlaybd.md
+-rw-r--r-- 0/0           15616 2026-12-04 09:14 share/doc/nerdctl/docs/registry.md
+-rw-r--r-- 0/0           10065 2026-12-04 09:14 share/doc/nerdctl/docs/rootless.md
+-rw-r--r-- 0/0            4126 2026-12-04 09:14 share/doc/nerdctl/docs/soci.md
+-rw-r--r-- 0/0           11912 2026-12-04 09:14 share/doc/nerdctl/docs/stargz.md
+drwxr-xr-x 0/0               0 2026-12-04 09:14 share/doc/nerdctl/docs/testing/
+-rw-r--r-- 0/0            6352 2026-12-04 09:14 share/doc/nerdctl/docs/testing/README.md
+-rw-r--r-- 0/0            6527 2026-12-04 09:14 share/doc/nerdctl/docs/testing/flaky.md
+-rw-r--r-- 0/0           16694 2026-12-04 09:14 share/doc/nerdctl/docs/testing/tools.md
+drwxr-xr-x 0/0               0 2026-12-04 09:24 share/doc/nerdctl-full/
+-rw-r--r-- 0/0             905 2026-12-04 09:23 share/doc/nerdctl-full/README.md
+-rw-r--r-- 0/0            9539 2026-12-04 09:24 share/doc/nerdctl-full/SHA256SUMS
+```
+</p>
+</details>
+
+<details><summary>Included components</summary>
+<p>
+
+See `share/doc/nerdctl-full/README.md`:
+```markdown
+# nerdctl (full distribution)
+- nerdctl: v2.4.3
+- containerd: v2.4.3
+- runc: v1.6.0
+- CNI plugins: v1.10.0
+- BuildKit: v0.35.1
+- Stargz Snapshotter: v0.19.1
+- imgcrypt: v2.0.3
+- bypass4netns: v0.4.2
+- fuse-overlayfs: v1.18
+- containerd-fuse-overlayfs: v2.1.7
+- Tini: v0.19.0
+- buildg: v0.5.3
+- RootlessKit: v3.4.0
+- gomodjail: v2.0.1@5924a4079d0f70459a10973f715238dc336478ea
+
+## License
+- bin/fuse-overlayfs: [GNU GENERAL PUBLIC LICENSE, Version 2](https://github.com/containers/fuse-overlayfs/blob/v1.18/COPYING)
+- bin/{runc,bypass4netns,bypass4netnsd}: Apache License 2.0, statically linked with libseccomp ([LGPL 2.1](https://github.com/seccomp/libseccomp/blob/main/LICENSE), source code available at https://github.com/seccomp/libseccomp/)
+- bin/tini: [MIT License](https://github.com/krallin/tini/blob/v0.19.0/LICENSE)
+- Other files: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+```
+</p>
+</details>
+
+<h2 id="quick-start">Quick start</h2>
+
+<h3 id="rootful">Rootful</h3>
+
+<pre><code class="language-console">$ sudo systemctl enable --now containerd
+$ sudo nerdctl run -d --name nginx -p 80:80 nginx:alpine
+</code></pre>
+
+<h3 id="rootless">Rootless</h3>
+
+<pre><code class="language-console">$ containerd-rootless-setuptool.sh install
+$ nerdctl run -d --name nginx -p 8080:80 nginx:alpine
+</code></pre>
+
+<p>Enabling cgroup v2 is highly recommended for rootless mode, see <a href="https://rootlesscontaine.rs/getting-started/common/cgroup2/" target="_blank">https://rootlesscontaine.rs/getting-started/common/cgroup2/</a> .</p>
+
+<hr>
+
+<p>The binaries were built automatically on GitHub Actions.
+The build log is available for 90 days: <a href="https://github.com/containerd/nerdctl/actions/runs/47304676157" target="_blank">https://github.com/containerd/nerdctl/actions/runs/47304676157</a></p>
+
+<p>The sha256sum of the SHA256SUMS file itself is <code>86eb66746f774943d22ee4ca18a89db84378a84640b5675ca407160121d47446</code> .</p>
+
+<hr>
+
+<p>Release manager: @AkihiroSuda</p>
+<br><h2>prometheus/prometheus</h2> <h3>Release notes for 3.13.6 / 2026-12-02</h3><h4>2026-12-03</h4><ul>
+<li>[SECURITY] Build with Go 1.26.11 to fix a vulnerability in <code>net/http</code> (GO-2026-6859).</li>
+<li>[SECURITY] Bump golang.org/x/net to v0.62.0 to fix HTML parsing vulnerabilities (GO-2026-6860, GO-2026-6866).</li>
+<li>[SECURITY] Bump OpenTelemetry to v1.47.0 to fix an AttributeValueLengthLimit bypass and W3C baggage parsing memory amplification (GO-2026-6974, GO-2026-6975).</li>
+<li>[SECURITY] Bump github.com/klauspost/compress to v1.20.2 to fix a panic on two-block frames (GO-2026-6865).</li>
+<li>[SECURITY] Bump google.golang.org/grpc to v1.83.2 to fix a server panic on missing authority or Host headers (GO-2026-6443).</li>
+<li>[SECURITY] UI: Fix open redirect in the <code>/graph</code> compatibility redirect, where <code>..</code> segments in the query string were resolved into the redirect target. #20055</li>
+<li>[BUGFIX] PromQL: Fix regex matchers returning false-positive matches when a capturing group is directly adjacent to a literal, e.g. <code>.*\|(foo)\|.*</code>. #19516</li>
+<li>[BUGFIX] TSDB: Fix loss of out-of-order samples when a WAL checkpoint drops a series record that the out-of-order write-behind log still needs. #19737</li>
+<li>[BUGFIX] TSDB: Keep head chunk file numbering monotonic across truncation, so out-of-order samples are not lost after a restart on a low-volume server. #20149</li>
+<li>[BUGFIX] TSDB: Preserve mapped chunks when WAL replay merges multiple references for the same series, preventing missing out-of-order samples and duplicate in-order chunks after restart. #19805</li>
+<li>[BUGFIX] TSDB: Fix queries that seek within a head chunk returning samples committed after the query started. #19854</li>
+<li>[BUGFIX] Remote write: Fix a panic on config reload after an earlier reload failed. #20106</li>
+<li>[BUGFIX] HTTP: Avoid truncating compressed responses when handlers set Content-Length. #19661</li>
+</ul>
+<br><h3>Release notes for 3.17.0-rc.0 / 2026-11-30</h3><h4>2026-12-01</h4><p>Prometheus <code>v3.17.0-rc.0</code> is out for testing 🎉</p>
+
+<p>Across 188 PRs and 362 changed files (+41,942 / -20,606 lines, the largest code diff of the last five minor releases), 71 contributors (including 36 first-time contributors) landed major Remote Write 2.0, metadata, PromQL, and performance improvements 💪🏽</p>
+
+<p>Thanks everyone! ❤️</p>
+
+<h3 id="highlights">Highlights</h3>
+
+<ul>
+<li>Remote Write 2.0 readiness: experimental <code>stateless</code> and <code>stateless-st</code> modes (#20098), per-batch exemplar coalescing onto matching series (#20070), per-field metadata delivery metrics (#20107), and WAL metadata fallback when <code>type-and-unit-labels</code> is enabled (#20223).</li>
+<li>Metric metadata end to end: experimental <code>metadata-relabeling</code> via <code>__type__</code>, <code>__unit__</code>, and <code>__help__</code> (#20101), recording rule <code>metadata</code> blocks (#20243), automatic recording rule metadata deduction (#20274), and stripping reserved schema labels from alerts (#20407).</li>
+<li>PromQL and histograms: bitwise operators <code>bitand</code>, <code>bitor</code>, and <code>bitxor</code> (#19827), unquoted UTF-8 and dotted names accepted by default (#20169, #20345), querying NHCB as classic histograms behind <code>promql-native-histograms-as-classic</code> (#18048), and <code>OpenMetricsText2.0.0-rc</code> scrape support (#20091).</li>
+<li>Performance: incremental sliding windows in <code>rate</code>, <code>increase</code>, <code>resets</code>, and <code>changes</code> (#20353), in-place unary float evaluation (#20355), float-only quantile scratch buffers (#20341), lower-memory <code>scrapeCache</code> and slice-based staleness tracking (#20316, #20318, #20319, #20321, #20322), and faster XOR/histogram chunk writes (#20404).</li>
+<li>Search API and SD: boolean <code>search_expr</code> (#20460) and <code>metadata-default-time-range</code> (#20308), Kubernetes <code>__meta_kubernetes_service_loadbalancer_ips</code> (#20411), AWS MQ SD (#19750), and Azure <code>machine_state</code> (#17851).</li>
+<li>Security and reliability: Go 1.26.10 (#20156), <code>golang.org/x/net</code> v0.62.0 (#20211), <code>/graph</code> open-redirect fix (#20055), and TSDB WAL/exemplar replay and OTLP fixes.</li>
+</ul>
+
+<h3 id="changelog">Changelog</h3>
+
+<ul>
+<li>[SECURITY] Build: Bump Go to 1.26.10 (CVE-2026-111943). #20156</li>
+<li>[SECURITY] Dependencies: Bump <code>golang.org/x/net</code> to v0.62.0 (CVE-2026-78661 / GO-2026-6860, CVE-2026-97045 / GO-2026-6866). #20211</li>
+<li>[SECURITY] UI: Fix open redirect in the <code>/graph</code> compatibility redirect, where <code>..</code> segments in the query string were resolved into the redirect target. #20055</li>
+<li>[CHANGE] Kubernetes SD: <code>__meta_kubernetes_service_loadbalancer_ip</code> is again populated only from <code>spec.loadBalancerIP</code>, reverting the change from 3.15. It is deprecated in favor of <code>__meta_kubernetes_service_loadbalancer_ips</code> and will be removed in Prometheus 4.0. #20411</li>
+<li>[CHANGE] OTLP: Deprecate the <code>otlp-deltatocumulative</code> feature flag in favor of <code>otlp-native-delta-ingestion</code>. #19950</li>
+<li>[CHANGE] PromQL: Reject an empty data label selector in the experimental <code>info</code> function. Write <code>info(v)</code> instead of <code>info(v, {})</code>. #19820</li>
+<li>[CHANGE] Relabel: Validate static <code>replacement</code> values for <code>target_label: __type__</code> against known OpenMetrics metric types. #20101</li>
+<li>[CHANGE] Rules: Strip reserved <code>__type__</code> and <code>__unit__</code> schema labels from <code>Alert.Labels</code>, <code>ALERTS</code>, and <code>ALERTS_FOR_STATE</code>, including when explicitly set in alerting rule or group <code>labels</code>. #20407</li>
+<li>[FEATURE] API: Add <code>metadata-default-time-range</code> feature flag. With it, the series, label names, label values and search endpoints apply a default time range when <code>start</code> or <code>end</code> is omitted, and return a warning. #20308</li>
+<li>[FEATURE] API: Add a <code>search_expr</code> parameter with <code>AND</code>, <code>OR</code> and <code>NOT</code> to the experimental search endpoints. #20460</li>
+<li>[FEATURE] AWS SD: Add MQ role (<code>mq</code>) for discovering Amazon MQ brokers. #19750</li>
+<li>[FEATURE] Azure SD: Add <code>__meta_azure_machine_state</code> label with the VM power state. It is fetched with one additional subscription-wide request per refresh. #17851</li>
+<li>[FEATURE] Kubernetes SD: Add <code>__meta_kubernetes_service_loadbalancer_ips</code> with the comma-separated IPs from <code>status.loadBalancer.ingress</code>. #20411</li>
+<li>[FEATURE] PromQL: Accept unquoted Unicode and dotted names by default; <code>--enable-feature=promql-unquoted-utf8-names</code> now enables unquoted printing only, while quoted printing remains the default for compatibility with earlier 3.x releases. #20169 #20345</li>
+<li>[FEATURE] PromQL: Add bitwise binary operators <code>bitand</code>, <code>bitor</code>, and <code>bitxor</code>. #19827</li>
+<li>[FEATURE] PromQL: Query native histograms with custom buckets (NHCB) as classic histograms behind <code>--enable-feature=promql-native-histograms-as-classic</code>. #18048</li>
+<li>[FEATURE] Relabel: Allow reading and modifying metric metadata via <code>__type__</code>, <code>__unit__</code>, and <code>__help__</code> labels in <code>metric_relabel_configs</code> behind <code>--enable-feature=metadata-relabeling</code>. Pre-existing use of these reserved label names as temporary labels in <code>metric_relabel_configs</code> will interact with this feature when enabled. #20101</li>
+<li>[FEATURE] Remote Write: Add experimental <code>mode</code> configuration field (<code>stateless</code>, <code>stateless-st</code>) for Remote-Write 2.0 mode negotiation and data filtering. #20098</li>
+<li>[FEATURE] Rules: Add <code>--enable-feature=auto-recording-metadata</code> to automatically deduce series metadata for recording rules. #20274</li>
+<li>[FEATURE] Rules: Add optional <code>metadata</code> configuration block (<code>help</code>, <code>type</code>, and <code>unit</code>) to recording rules and append configured metadata when <code>metadata-wal-records</code> or <code>type-and-unit-labels</code> is enabled. #20243</li>
+<li>[FEATURE] UI: Support unquoted Unicode and dotted PromQL names. #20170</li>
+<li>[ENHANCEMENT] API: The experimental search endpoints add a <code>returned</code> field to the success trailer holding the number of results in the response. #20436</li>
+<li>[ENHANCEMENT] Remote write: Add <code>prometheus_remote_storage_samples_metadata_total</code> and <code>prometheus_remote_storage_histograms_metadata_total</code> metrics, with a <code>field</code> label (<code>type</code>, <code>unit</code>, <code>help</code>), counting samples and histograms sent via Remote Write 2.0 whose series have that metadata field set. #20107</li>
+<li>[ENHANCEMENT] Remote write: Coalesce exemplars onto matching <code>io.prometheus.write.v2.TimeSeries</code> entries within a batch across all Remote-Write 2.0 modes (<code>none</code>, <code>stateless</code>, and <code>stateless-st</code>), enabling exemplar delivery in <code>stateless</code> and <code>stateless-st</code>. Unmatched exemplars are still sent detached in <code>none</code> mode instead of dropped. #20070</li>
+<li>[ENHANCEMENT] Scrape: Support <code>OpenMetricsText2.0.0-rc</code> (<code>application/openmetrics-text;version=2.0.0-rc</code>) when <code>--enable-feature=openmetrics2</code> is enabled. #20091</li>
+<li>[ENHANCEMENT] TSDB, Agent: Write the zero sample for a start timestamp (<code>created-timestamp-zero-ingestion</code>) with that start timestamp, like the samples that follow. This keeps XOR2 chunks about three times smaller. #20074</li>
+<li>[ENHANCEMENT] TSDB: Add <code>prometheus_tsdb_duplicate_samples_total</code> and per-series commit statistics for duplicate-timestamp samples discarded during ingestion. #19711</li>
+<li>[ENHANCEMENT] TSDB: Add <code>prometheus_tsdb_head_chunk_reads_of_removed_series_total</code> to count skipped reads of chunks belonging to series evicted from the head by <code>CompactSelectedSeries</code> or <code>CompactStaleHead</code>. #20204</li>
+<li>[ENHANCEMENT] TSDB: Make postings context-aware to allow cancellation of queries during long postings iterations. #20406</li>
+<li>[ENHANCEMENT] TSDB: Prevent frequent compaction notifications from starving periodic block reloads and mmap. #20161</li>
+<li>[ENHANCEMENT] UI: Emphasize the focused graph series with a thicker line when hovering over the graph or its legend. #20470</li>
+<li>[ENHANCEMENT] promtool: <code>tsdb analyze --extended</code> now also reports disk usage by metric name. #16701</li>
+<li>[PERF] Agent: Clear pointer references in pooled appender slices and preallocate <code>sampleSeries</code>. #20320</li>
+<li>[PERF] PromQL: Avoid per-step float slice shifts in <code>matrixIterSlice</code> and scan sliding windows incrementally in <code>rate</code>, <code>increase</code>, <code>resets</code>, and <code>changes</code>. #20353</li>
+<li>[PERF] PromQL: Evaluate simple unary float functions in place on matrices and evaluate <code>timestamp</code> and <code>start_timestamp</code> over vector selectors without <code>rangeEval</code>. #20355</li>
+<li>[PERF] PromQL: Reduce allocations in <code>quantile</code>, <code>quantile_over_time</code> and <code>mad_over_time</code> with float-only quantile scratch storage. #20341</li>
+<li>[PERF] PromQL: Reuse scalar argument vectors across range-function steps. #19389</li>
+<li>[PERF] Remote read: Reuse the label buffer when streaming chunked read responses, reducing allocations per series. #20199</li>
+<li>[PERF] Remote write: Free stale series from memory immediately when a lagging WAL watcher restarts from a new checkpoint. #20090</li>
+<li>[PERF] Scrape: Acquire storage appenders only after reading the target HTTP response. #20319</li>
+<li>[PERF] Scrape: Intern metric family metadata in <code>scrapeCache</code> using <code>unique.Handle</code>. #20322</li>
+<li>[PERF] Scrape: Reduce <code>scrapeCache</code> memory usage by storing series cache entries by <code>uint64</code> hash and value instead of <code>string</code> keys and pointers. #20316</li>
+<li>[PERF] Scrape: Replace <code>seriesCur</code> and <code>seriesPrev</code> staleness maps in <code>scrapeCache</code> with <code>[]uint64</code> metric-hash slices. #20321</li>
+<li>[PERF] Scrape: Reuse existing storage <code>labels.Labels</code> on cold scrape cache misses across TSDB and Agent mode. #20318</li>
+<li>[PERF] Storage: Reduce allocations when encoding histogram series into chunks. #20225</li>
+<li>[PERF] TSDB: Avoid reordering postings lists when many series are created concurrently. #20009</li>
+<li>[PERF] TSDB: Faster writes to XOR and histogram chunks. #20404</li>
+<li>[PERF] TSDB: Intern metadata strings when decoding WAL metadata records. #20126</li>
+<li>[PERF] TSDB: Skip postings lookups for label values that the search filter rejects, when <code>/api/v1/search/label_values</code> has both <code>search[]</code> and <code>match[]</code>. #20234</li>
+<li>[PERF] TSDB: Skip the ID-index lookup for zero-reference AppenderV2 samples. #20186</li>
+<li>[BUGFIX] AWS SD: Emit ElastiCache serverless cache usage limit and reader endpoint labels under their documented names. #20185</li>
+<li>[BUGFIX] Agent: Fix a deadlock on shutdown when it coincides with a WAL truncation. #20301</li>
+<li>[BUGFIX] Agent: Preserve metadata for stale samples when metadata WAL records are enabled. #20196</li>
+<li>[BUGFIX] Agent: Stop re-sending samples from a failed commit and growing memory while WAL writes fail. #20105</li>
+<li>[BUGFIX] Discovery: Keep <code>prometheus_sd_refresh_*</code> metrics when a reload changes a scrape job that still uses them, and properly remove <code>prometheus_sd_refresh_*</code> metrics of <code>aws_sd</code> jobs removed on reload. #19878</li>
+<li>[BUGFIX] Federation: Fix federated NHCBs from PromQL results occasionally being rejected by the receiver with a negative <code>+Inf</code> bucket due to floating point rounding. #20307</li>
+<li>[BUGFIX] File SD: Prevent a deadlock on Windows when a watched directory receives a burst of filesystem events during refresh. #20102</li>
+<li>[BUGFIX] Hetzner SD: Do not set <code>&lt;nil&gt;</code> as the address and public IP labels of hcloud servers without a public IP. #20544</li>
+<li>[BUGFIX] Histograms: Preserve integer cumulative bucket counts when converting native histograms with custom buckets to classic histograms. #20330</li>
+<li>[BUGFIX] Linode SD: Fix <code>__meta_linode_specs_transfer_bytes</code> reporting values 1,024 times too small. #20206</li>
+<li>[BUGFIX] OTLP: Copy the zero threshold of exponential histograms when converting them to native histograms, instead of always using <code>1e-128</code>. This avoids a zero bucket that overlaps populated buckets. #20400</li>
+<li>[BUGFIX] OTLP: Do not abort an entire OTLP payload ingestion if one metric has an unsupported temporality, such as delta without native delta ingestion. Regression in v3.7.0. #20536</li>
+<li>[BUGFIX] OTLP: Do not skip the <code>target_info</code> metric when <code>keep_identifying_resource_attributes</code> is enabled and the resource only has identifying attributes. #20401</li>
+<li>[BUGFIX] OTLP: Return an error when committing ingested samples fails, so senders retry instead of receiving a false 200 OK. #20351</li>
+<li>[BUGFIX] OVHcloud SD: Discover VPS servers that have a keyboard layout (<code>keymap</code>) set. They were skipped with a &ldquo;Could not get details&rdquo; warning. #20394</li>
+<li>[BUGFIX] OpenMetrics parser: Unescape exemplar label values instead of storing them with escape sequences intact. #20302</li>
+<li>[BUGFIX] PromQL: Align duration <code>min_of</code> and <code>max_of</code> NaN handling with scalar functions. #20309</li>
+<li>[BUGFIX] PromQL: Experimental <code>max_of()</code> and <code>min_of()</code> functions only return <code>NaN</code> if both arguments are <code>NaN</code>, consistent with the <code>max</code> and <code>min</code> aggregators. #20265</li>
+<li>[BUGFIX] PromQL: Fix missing samples and false &ldquo;conflicting counter resets&rdquo; warnings in <code>histogram_count()</code>, <code>histogram_sum()</code> and <code>histogram_avg()</code> of histograms added or subtracted with <code>+</code> or <code>-</code>. #20099</li>
+<li>[BUGFIX] PromQL: Preserve equal subnormal samples during quantile interpolation, including the median used by <code>mad_over_time</code>. #20180</li>
+<li>[BUGFIX] PromQL: Preserve milliseconds when printing duration expressions such as <code>(1s1ms)</code>, which recording and alerting rules print and re-parse. #20392</li>
+<li>[BUGFIX] PromQL: Put a signed left operand of <code>^</code> in parentheses when printing a query, so that <code>inf ^ 2</code> no longer prints as <code>+Inf ^ 2</code>. #19821</li>
+<li>[BUGFIX] PromQL: Stop native-histogram-to-classic conversion between samples when a query is cancelled or times out. #20288</li>
+<li>[BUGFIX] Relabeling: Fix quoted <code>null</code> and <code>~</code> regexps corrupting the default regexp. #20295</li>
+<li>[BUGFIX] Remote Write 2.0: Fall back to cached WAL metadata for metric type and unit when <code>--enable-feature=type-and-unit-labels</code> is enabled and <code>__type__</code> or <code>__unit__</code> labels are empty. #20223</li>
+<li>[BUGFIX] Remote write: Fix a panic on config reload after an earlier reload failed. #20106</li>
+<li>[BUGFIX] Rules: Do not log a &ldquo;multiple document&rdquo; warning for a rule file whose only document has a YAML syntax error. #20250</li>
+<li>[BUGFIX] Scrape: Fix a possible panic in the experimental start timestamp synthesis when a target exposes a native histogram with an invalid bucket layout. #20109</li>
+<li>[BUGFIX] Scrape: Parse a protobuf float native histogram whose only observations are in a zero bucket with a zero threshold of 0 as a native histogram, not a classic one. #19868</li>
+<li>[BUGFIX] Scrape: Unescape label names and values of OpenMetrics exemplars. #20299</li>
+<li>[BUGFIX] Scrape: Update target metadata cache using post-relabel metric names and exclude metrics dropped by <code>metric_relabel_configs</code>. #20103</li>
+<li>[BUGFIX] Search API: Honor request cancellation during metric name and label searches, and report deadline errors as timeouts. #19991</li>
+<li>[BUGFIX] TSDB: Avoid a panic when merging tombstones with intervals ending at the maximum timestamp. #19919</li>
+<li>[BUGFIX] TSDB: Close the last head chunk file when reading its header fails during startup repair. #20002</li>
+<li>[BUGFIX] TSDB: Do not drop exemplars or report unknown series references when a full-range tombstone is replayed before its series&rsquo; exemplars are processed. #20469</li>
+<li>[BUGFIX] TSDB: Don&rsquo;t store start timestamps in chunks when the <code>st-storage</code> feature is disabled. With XOR2 or ST-capable histogram chunks, they were stored until the next WAL replay. #20073</li>
+<li>[BUGFIX] TSDB: Ensure streamed remote reads respect head isolation for in-order samples. #20184</li>
+<li>[BUGFIX] TSDB: Keep head chunk file numbering monotonic across truncation, so out-of-order samples are not lost after a restart on a low-volume server. #20149</li>
+<li>[BUGFIX] TSDB: Log compaction cancellation at info level instead of error during clean shutdown. #20520</li>
+<li>[BUGFIX] TSDB: Preserve WAL series declarations needed for sample replay after stale or selected series compaction with exemplars. #20467</li>
+<li>[BUGFIX] TSDB: Prevent queries from failing with &ldquo;not found&rdquo; errors when <code>CompactSelectedSeries</code> or <code>CompactStaleHead</code> removes series from the head during a query. #20204</li>
+<li>[BUGFIX] TSDB: Prevent sample loss during WAL replay when a series is recreated during eviction. #20415</li>
+<li>[BUGFIX] TSDB: Prevent sample loss on WAL replay when concurrent appenders use newly created series. #20565</li>
+<li>[BUGFIX] TSDB: Retry deleting an empty head chunk file on Windows when the OS briefly reports a sharing violation. #18543</li>
+<li>[BUGFIX] TSDB: Stop counting in-order histogram exact duplicates as out-of-order sample rejections. #19711</li>
+<li>[BUGFIX] TSDB: Validate appends correctly when recovery leaves a series with only memory-mapped chunks, so out-of-order samples are no longer silently dropped and conflicting values are rejected. #19722</li>
+<li>[BUGFIX] UI: Accept trailing-dot floats, uppercase and underscored hexadecimal literals, and case-insensitive duration keywords in the query editor. #20456</li>
+<li>[BUGFIX] UI: Escape line breaks in label values and string literals when building PromQL, so the tree view and the metrics explorer no longer produce invalid queries for strings containing newlines. #20602</li>
+<li>[BUGFIX] UI: Escape line breaks in label values inserted by autocompletion, so the resulting query stays valid. #20610</li>
+<li>[BUGFIX] UI: Fix crashes and invalid chart dimensions when displaying histograms containing only a zero bucket. #20203</li>
+<li>[BUGFIX] UI: Fix false type errors in the PromQL editor for <code>pi()</code>, and align the <code>histogram_quantiles</code> argument limit and the <code>cosh</code>/<code>sinh</code> names with the PromQL parser. #20499</li>
+<li>[BUGFIX] UI: Fix syntax highlighting of several PromQL functions, <code>count_values</code> and the <code>fill</code> modifiers in the query editor. #20488</li>
+<li>[BUGFIX] UI: Show durations that round up to a full minute or hour correctly, e.g. &ldquo;1m&rdquo; instead of &ldquo;60s&rdquo; and &ldquo;1h&rdquo; instead of &ldquo;59m 60s&rdquo;. #20607</li>
+<li>[BUGFIX] promtool: Send the correct metadata type for gauge histograms with <code>push metrics</code>. #20352</li>
+<li>[BUGFIX] promtool: <code>tsdb dump</code> and <code>tsdb dump-openmetrics</code> now report errors reading a series&rsquo; samples, such as a corrupt chunk, instead of stopping early and exiting successfully. #20251</li>
+</ul>
+
+<h3 id="contributors">Contributors</h3>
+
+<p>Thanks to all 71 contributors who made this release possible:</p>
+
+<p>@0z5a, @56quarters, @aamoghS, @adityacosmos24, @aknuds1, @ArthurSens, @AynSiddiqui, @ayushbuilds-code, @BahaaMattar, @bboreham, @bwplotka, @CJstate, @dashpole, @daverigby, @davidquan1, @divyanshAgarwal123, @dmatth1, @donaldraph, @duricanikolic, @electron0zero, @fallintoplace, @FayezBast, @g4lb, @gauvainw, @git-jxj, @guidonguido, @h8y3, @hnrydvd, @Huang-404-Q, @inanna-malick, @ismailtrm, @jooola, @juliusmh, @juliusv, @kamothi, @karpovantonme, @kgeckhart, @krajorama, @locker95, @machine424, @MasatoNagashima, @matt-gp, @MaxFreedomPollard, @pedro-stanaka, @PrimeFold, @r0h1tb, @Ramya-9353, @rawsun007, @rbizos, @rida-ghreizy, @Rohilalala, @roidelapluie, @roth-wine, @ruziba3vich, @senutpal, @shanejonas, @shilohlee98, @SoloJacobs, @subhammahanty235, @Sun-Wukhan, @SuperQ, @tcp13equals2, @tejasvasingh2004, @vicwicker, @vigohan95, @waltherlee, @wbollock, @xixi-box, @ywwg, @ZainnQureshii, @zenador</p>
+
+<p>Welcome to our 36 first-time contributors:</p>
+
+<p>@0z5a, @adityacosmos24, @AynSiddiqui, @ayushbuilds-code, @BahaaMattar, @CJstate, @daverigby, @davidquan1, @divyanshAgarwal123, @donaldraph, @FayezBast, @g4lb, @gauvainw, @guidonguido, @h8y3, @hnrydvd, @Huang-404-Q, @ismailtrm, @karpovantonme, @MasatoNagashima, @MaxFreedomPollard, @PrimeFold, @rawsun007, @rida-ghreizy, @Rohilalala, @roth-wine, @ruziba3vich, @senutpal, @shanejonas, @subhammahanty235, @Sun-Wukhan, @tejasvasingh2004, @vigohan95, @waltherlee, @xixi-box, @ZainnQureshii</p>
+
+<p><strong>Full Changelog</strong>: <a href="https://github.com/prometheus/prometheus/compare/v3.16.0...v3.17.0-rc.0" target="_blank">https://github.com/prometheus/prometheus/compare/v3.16.0&hellip;v3.17.0-rc.0</a></p>
+<br><h2>grpc/grpc</h2> <h3>Release notes for Release v1.86.0</h3><h4>2026-11-30</h4><p>This is release 1.86.0 (<a href="https://github.com/grpc/grpc/blob/master/doc/g_stands_for.md" target="_blank">gannet</a>) of gRPC Core.</p>
+
+<p>For gRPC documentation, see <a href="https://grpc.io/" target="_blank">grpc.io</a>. For previous releases, see <a href="https://github.com/grpc/grpc/releases" target="_blank">Releases</a>.</p>
+
+<p>This release contains refinements, improvements, and bug fixes, with highlights listed below.</p>
+
+<h2 id="core">Core</h2>
+
+<ul>
+<li>[Core] Upgrade cares to 1.34.9. (<a href="https://github.com/grpc/grpc/pull/43958" target="_blank">#43958</a>)</li>
+<li>[Security] Update repo roots to chromium roots. (<a href="https://github.com/grpc/grpc/pull/43890" target="_blank">#43890</a>)</li>
+<li>[EventEngine] Avoid SIGPIPE on c-ares writes to closed TCP sockets. (<a href="https://github.com/grpc/grpc/pull/43802" target="_blank">#43802</a>)</li>
+<li>[chttp2] enable map_host_header_to_authority experiment. (<a href="https://github.com/grpc/grpc/pull/43799" target="_blank">#43799</a>)</li>
+<li>[API] Channel factory for Sidechannel communication for non-xds cases. (<a href="https://github.com/grpc/grpc/pull/43603" target="_blank">#43603</a>)</li>
+<li>[XdsClient] check that resources are received from the right servers. (<a href="https://github.com/grpc/grpc/pull/43695" target="_blank">#43695</a>)</li>
+<li>[security] Update gRPC repo roots. (<a href="https://github.com/grpc/grpc/pull/43699" target="_blank">#43699</a>)</li>
+</ul>
+
+<h2 id="python">Python</h2>
+
+<ul>
+<li>Fix GIL deadlocks: Release GIL during grpc_channel_destroy/grpc_shutdown in Channel close. (<a href="https://github.com/grpc/grpc/pull/43962" target="_blank">#43962</a>)</li>
+<li>Fix ARM64 Windows compiler patching with setuptools 84. (<a href="https://github.com/grpc/grpc/pull/43785" target="_blank">#43785</a>; credits: @cosmo0920)</li>
+<li>Fix the ordering of status and details in _NON_OK_CALL_REPRESENTATION. (<a href="https://github.com/grpc/grpc/pull/43869" target="_blank">#43869</a>)</li>
+<li>Raise ValueError instead of crashing when credential factories receive None. (<a href="https://github.com/grpc/grpc/pull/43592" target="_blank">#43592</a>; credits: @tanveer-arch)</li>
+<li>Added Python API to retrieve library version of grpcio-status. (<a href="https://github.com/grpc/grpc/pull/39037" target="_blank">#39037</a>; credits: @swainc-git)</li>
+<li>grpcio-tools, grpcio-observability: drop setuptools from install_requires. (<a href="https://github.com/grpc/grpc/pull/43601" target="_blank">#43601</a>)</li>
+<li>AIO Part 6 - Type Hints fixes and add Pyright for all aio files. (<a href="https://github.com/grpc/grpc/pull/43608" target="_blank">#43608</a>)</li>
+<li>AIO Part 5 - Type Hints fixes and add Pyright for all aio files. (<a href="https://github.com/grpc/grpc/pull/42743" target="_blank">#42743</a>)</li>
+</ul>
+<br>
+</body>
+
+</html>
